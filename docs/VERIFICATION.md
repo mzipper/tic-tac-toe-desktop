@@ -1,0 +1,35 @@
+# Verification record
+
+Verified on Windows x64, 2026-11-15, with .NET SDK 10.0.404 and Avalonia 12.1.6.
+
+## Automated
+
+- Build: zero warnings and errors with nullable analysis and warnings as errors.
+- 30 tests: all pass. Includes all 8 / 76 winning lines, an independently
+  enumerated geometric oracle, invalid moves, immutable state, both draw cases,
+  simultaneous wins, undo, and tactical cross-layer computer moves.
+- Classic Hard: exhaustively explore every human reply as X and as O; no losses.
+- Session tests: pending setup, reset confirmation, human-as-O opening, computer
+  failures, undo during search, and stale replies after reset.
+- `dotnet format --verify-no-changes`: passes.
+- Locked development and runtime-specific dependency restores are kept separate.
+
+## Actual desktop checks
+
+- Run both the development app and the self-contained Windows executable.
+- Classic and four-layer layouts; all 64 cells visible together.
+- Default 1220×890 and minimum 980×780 logical window sizes; smaller marks scale
+  with cells, and the setup sidebar scrolls when needed.
+- Mouse moves, computer response, status feedback, recent moves, and undo.
+- Arrow-key focus movement, Page Down between layers, Ctrl+Z, F1/Escape,
+  and Ctrl+N reset confirmation with safe initial focus and cancellation.
+- Rules overlay blocks underlying input and returns focus when dismissed.
+- Local cross-layer space-diagonal win: L1 A1, L2 B2, L3 C3, L4 D4. Correct
+  winner text and four highlighted cells, with moves interleaved between players.
+
+## Not established
+
+macOS execution/signing, other Windows DPI/display configurations, screen-reader
+behavior in a real assistive-technology session, store distribution, or online
+play. Accessible control labels and live status annotations are implemented;
+full accessibility validation remains future work.

@@ -1,0 +1,21 @@
+# Third-party dependencies
+
+No dependency requires payment to build, run, or distribute this application.
+The project's own source license is a separate decision for its owner.
+
+| Component | License / source |
+| --- | --- |
+| .NET runtime and libraries | [MIT and runtime notices](https://github.com/dotnet/runtime) |
+| Avalonia and Fluent theme | [MIT](https://github.com/AvaloniaUI/Avalonia/blob/master/licence.md) |
+| Inter font | [SIL Open Font License 1.1](https://github.com/rsms/inter/blob/master/LICENSE.txt) |
+| MicroCom.Runtime | [MIT](https://github.com/kekekeks/MicroCom) |
+| Tmds.DBus.Protocol | [MIT](https://github.com/tmds/Tmds.DBus) |
+| SkiaSharp / HarfBuzzSharp | [MIT plus bundled native notices](https://github.com/mono/SkiaSharp) |
+| ANGLE native binaries | BSD-style and bundled notices in its package |
+| xUnit, test runner, Microsoft test SDK | Development/test-only; not included in published game |
+
+`packages.lock.json` records exact dependency versions. `scripts/publish.ps1`
+copies bundled license/notice files, NuGet copyright declarations, the common MIT
+text, Inter's font license, and .NET runtime notices into `ThirdPartyNotices` beside
+the published game. Keep those files with redistributions. Some notices cover
+additional native components; preserve the supplied text in full.

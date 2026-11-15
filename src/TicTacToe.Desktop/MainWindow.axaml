@@ -1,0 +1,209 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:TicTacToe.Desktop.ViewModels"
+        x:Class="TicTacToe.Desktop.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Tic Tac Toe" Width="1220" Height="890" MinWidth="980" MinHeight="780"
+        WindowStartupLocation="CenterScreen" KeyDown="OnWindowKeyDown">
+  <Grid>
+    <Grid RowDefinitions="76,*,42" IsEnabled="{Binding IsMainContentEnabled}">
+      <Border Background="White" BorderBrush="#DFE5ED" BorderThickness="0,0,0,1" Padding="30,0">
+        <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+          <Border Background="#172F47" CornerRadius="11" Width="42" Height="42" Margin="0,0,13,0">
+            <TextBlock Text="×○" Foreground="White" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="1" Spacing="2">
+            <TextBlock Text="Tic Tac Toe" FontWeight="SemiBold" FontSize="19" />
+            <TextBlock Text="A little strategy. A different dimension." Classes="muted" FontSize="11" />
+          </StackPanel>
+          <Button Grid.Column="2" Content="How to play" Classes="secondary" Command="{Binding OpenRulesCommand}" ToolTip.Tip="Game rules and keyboard controls (F1)" />
+        </Grid>
+      </Border>
+
+      <Grid Grid.Row="1" ColumnDefinitions="264,24,*" Margin="28,24,28,12">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="16">
+            <Border Classes="card" Padding="20">
+              <StackPanel>
+                <TextBlock Text="MAKE IT YOUR GAME" Classes="eyebrow" Margin="0,0,0,20" />
+                <TextBlock Text="Game mode" Classes="field-label" />
+                <ComboBox ItemsSource="{Binding VariantOptions}" SelectedIndex="{Binding SelectedVariant}" AutomationProperties.Name="Game mode" />
+                <TextBlock Text="Opponent" Classes="field-label" Margin="0,17,0,7" />
+                <ComboBox ItemsSource="{Binding OpponentOptions}" SelectedIndex="{Binding SelectedOpponent}" AutomationProperties.Name="Opponent" />
+                <StackPanel IsVisible="{Binding ShowComputerOptions}">
+                  <TextBlock Text="Computer difficulty" Classes="field-label" Margin="0,17,0,7" />
+                  <ComboBox ItemsSource="{Binding DifficultyOptions}" SelectedIndex="{Binding SelectedDifficulty}" AutomationProperties.Name="Computer difficulty" />
+                  <TextBlock Text="Your mark" Classes="field-label" Margin="0,17,0,7" />
+                  <ComboBox ItemsSource="{Binding MarkOptions}" SelectedIndex="{Binding SelectedMark}" AutomationProperties.Name="Your mark" />
+                </StackPanel>
+                <Button Content="New game" Classes="primary" Command="{Binding NewGameCommand}" HorizontalAlignment="Stretch" Margin="0,22,0,0" ToolTip.Tip="Start a match with these settings (Ctrl+N)" />
+                <TextBlock Text="{Binding SetupHint}" Classes="muted" TextWrapping="Wrap" FontSize="11" LineHeight="17" Margin="0,10,0,0" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card" Padding="20,17">
+              <StackPanel Spacing="13">
+                <TextBlock Text="AT THE TABLE" Classes="eyebrow" />
+                <Grid ColumnDefinitions="32,*,Auto">
+                  <TextBlock Text="X" Foreground="#1C58B3" FontSize="21" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" Text="{Binding XPlayerLabel}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="FIRST" Classes="eyebrow" VerticalAlignment="Center" FontSize="9" />
+                </Grid>
+                <Grid ColumnDefinitions="32,*">
+                  <TextBlock Text="O" Foreground="#A14B12" FontSize="21" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" Text="{Binding OPlayerLabel}" VerticalAlignment="Center" />
+                </Grid>
+                <Border Height="1" Background="#E6EBF2" />
+                <TextBlock Text="{Binding MoveCountLabel}" Classes="muted" FontSize="12" />
+                <Button Content="Undo turn" Classes="secondary" Command="{Binding UndoCommand}" HorizontalAlignment="Stretch" ToolTip.Tip="Undo one move locally, or your turn and the computer reply (Ctrl+Z)" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card" Padding="20,16" IsVisible="{Binding HasMoves}">
+              <StackPanel Spacing="10">
+                <TextBlock Text="RECENT MOVES" Classes="eyebrow" />
+                <ItemsControl ItemsSource="{Binding RecentMoves}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <TextBlock Text="{Binding}" FontSize="12" Foreground="#41576E" Margin="0,3" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*,Auto">
+          <StackPanel Margin="8,1,0,16" Spacing="6">
+            <TextBlock Text="{Binding MatchLabel}" Classes="eyebrow" FontSize="10" />
+            <TextBlock Text="{Binding GameTitle}" FontSize="30" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding GameDescription}" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <Border Grid.Row="1" Background="#E8EFFA" BorderBrush="#D1DFF3" BorderThickness="1" CornerRadius="12" Padding="16,12" Margin="6,0,6,10">
+            <Grid ColumnDefinitions="48,*,Auto">
+              <Border Background="White" CornerRadius="9" Width="36" Height="36" HorizontalAlignment="Left">
+                <TextBlock Text="{Binding StatusSymbol}" Classes="status-symbol" Classes.o="{Binding IsOTurn}" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                <TextBlock Text="{Binding StatusTitle}" FontSize="16" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock Text="{Binding StatusDescription}" FontSize="12" Foreground="#41576E" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button Grid.Column="2" Content="Retry" IsVisible="{Binding CanRetryComputer}" Command="{Binding RetryComputerCommand}" Classes="secondary" />
+            </Grid>
+          </Border>
+
+          <Grid Grid.Row="2" Name="BoardHost" SizeChanged="OnBoardHostSizeChanged">
+            <ItemsControl ItemsSource="{Binding Boards}" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="{Binding BoardColumns}" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BoardViewModel">
+                  <Border Classes="card" Padding="13,12,13,13" Margin="6">
+                    <StackPanel>
+                      <Grid ColumnDefinitions="*,Auto" Margin="4,0,2,6">
+                        <TextBlock Text="{Binding Title}" Classes="eyebrow" FontSize="10" />
+                        <TextBlock Grid.Column="1" Text="{Binding Subtitle}" Classes="muted" FontSize="10" />
+                      </Grid>
+                      <Grid ColumnDefinitions="18,Auto" RowDefinitions="18,Auto">
+                        <ItemsControl Grid.Column="1" ItemsSource="{Binding Columns}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="{Binding Size}" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" HorizontalAlignment="Center" Classes="muted" FontSize="10" /></DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl Grid.Row="1" ItemsSource="{Binding Rows}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="1" Rows="{Binding Size}" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" VerticalAlignment="Center" HorizontalAlignment="Center" Classes="muted" FontSize="10" /></DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Cells}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="{Binding Size}" Rows="{Binding Size}" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CellViewModel">
+                              <Button Classes="cell" Classes.x="{Binding IsX}" Classes.o="{Binding IsO}"
+                                      Classes.winning="{Binding IsWinning}" Classes.last="{Binding IsLastMove}"
+                                      Classes.available="{Binding IsAvailable}"
+                                      Content="{Binding Symbol}" Width="{Binding CellSize}" Height="{Binding CellSize}" FontSize="{Binding MarkFontSize}"
+                                      Command="{Binding PlayCommand}" AutomationProperties.Name="{Binding AccessibleName}"
+                                      ToolTip.Tip="{Binding AccessibleName}" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsThinking}" Height="3" VerticalAlignment="Top" Margin="12,0" Foreground="#205EC4" />
+          </Grid>
+
+          <StackPanel Grid.Row="3" Margin="8,9,8,0" Spacing="5">
+            <TextBlock Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Foreground="#9B301F" TextWrapping="Wrap" FontSize="12" AutomationProperties.LiveSetting="Polite" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding LastMoveLabel}" Classes="muted" FontSize="11" />
+              <TextBlock Grid.Column="1" Text="Green cells = winning line" Classes="muted" FontSize="11" />
+            </Grid>
+          </StackPanel>
+        </Grid>
+      </Grid>
+
+      <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="30,0" VerticalAlignment="Center">
+        <TextBlock Text="Offline. No accounts. Just play." Classes="muted" FontSize="11" />
+        <TextBlock Grid.Column="1" Text="Arrow keys: move focus   ·   Enter: play   ·   F1: rules" Classes="muted" FontSize="11" />
+      </Grid>
+    </Grid>
+
+    <Border IsVisible="{Binding ShowRules}" Background="#99152B42" Padding="32">
+      <Border Classes="card" MaxWidth="650" MaxHeight="720" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center" KeyboardNavigation.TabNavigation="Cycle">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+            <StackPanel Spacing="5">
+              <TextBlock Text="HOW TO PLAY" Classes="eyebrow" />
+              <TextBlock Text="Simple moves. More possibilities." FontSize="23" FontWeight="SemiBold" />
+            </StackPanel>
+          </Grid>
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,15,0">
+              <TextBlock Text="The basics" Classes="rules-heading" Margin="0,0,0,7" />
+              <TextBlock Text="X goes first. Take turns placing your mark in an empty cell. The first completed line wins immediately. A full board with no winner is a draw." Classes="rules-body" />
+              <TextBlock Text="Classic · 3 × 3" Classes="rules-heading" />
+              <TextBlock Text="Place three marks in a straight row, column, or diagonal. There are eight possible winning lines." Classes="rules-body" />
+              <TextBlock Text="Four layers · 4 × 4 × 4" Classes="rules-heading" />
+              <TextBlock Text="All four boards belong to ONE match: 64 cells total. Think of them as layers of one cube. On each turn, choose any empty cell on any layer. Place four marks in a straight line to win." Classes="rules-body" />
+              <TextBlock Text="A winning line can stay within one layer, pass through the same position on all four layers, or run diagonally through the layers. Each step must change its layer, row, and column by a consistent amount. There are 76 winning lines." Classes="rules-body" Margin="0,9,0,0" />
+              <Border Background="#EDF3FD" CornerRadius="8" Padding="14" Margin="0,12,0,0">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="TWO CROSS-LAYER EXAMPLES" Classes="eyebrow" FontSize="10" />
+                  <TextBlock Text="Straight through: L1 A1 → L2 A1 → L3 A1 → L4 A1" Classes="rules-body" FontSize="12" />
+                  <TextBlock Text="Cube diagonal: L1 A1 → L2 B2 → L3 C3 → L4 D4" Classes="rules-body" FontSize="12" />
+                </StackPanel>
+              </Border>
+              <TextBlock Text="Playing the computer" Classes="rules-heading" />
+              <TextBlock Text="Easy chooses random legal moves. Medium looks for wins, blocks, and short tactics. Hard plays perfectly on the classic board; on four layers it searches further within a time limit and can still be beaten. Choosing O lets the computer start." Classes="rules-body" />
+              <TextBlock Text="Controls &amp; undo" Classes="rules-heading" />
+              <TextBlock Text="Click a cell, or Tab into the board and use arrows to move focus. Enter or Space places a mark. Page Up / Page Down changes layers. Ctrl+N starts a new game; Ctrl+Z undoes. In two-player mode, undo removes one move. Against the computer, it takes back your most recent turn and its reply, if any. F1 opens rules; Escape closes this panel." Classes="rules-body" />
+              <TextBlock Text="Changes to setup apply only when you start a new game. An unfinished match asks before resetting. The bordered cell is the last move; green cells with a strong border mark the winning line." Classes="rules-body" Margin="0,10,0,0" />
+            </StackPanel>
+          </ScrollViewer>
+          <Button Grid.Row="2" Name="CloseRulesButton" Content="Got it — let's play" Classes="primary" Command="{Binding CloseRulesCommand}" HorizontalAlignment="Right" Margin="0,20,0,0" />
+        </Grid>
+      </Border>
+    </Border>
+
+    <Border IsVisible="{Binding ShowResetConfirmation}" Background="#99152B42" Padding="32">
+      <Border Classes="card" Width="430" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center" KeyboardNavigation.TabNavigation="Cycle">
+        <StackPanel Spacing="15">
+          <TextBlock Text="Start a new game?" FontSize="23" FontWeight="SemiBold" />
+          <TextBlock Text="This unfinished match will be cleared. Your selected game settings will apply to the new match." Classes="rules-body" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,8,0,0">
+            <Button Name="KeepPlayingButton" Content="Keep playing" Classes="secondary" Command="{Binding CancelNewGameCommand}" />
+            <Button Content="Start new game" Classes="primary" Command="{Binding ConfirmNewGameCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</Window>

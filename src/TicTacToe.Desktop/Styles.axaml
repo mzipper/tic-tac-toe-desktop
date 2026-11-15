@@ -1,0 +1,136 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="Window">
+    <Setter Property="FontFamily" Value="avares://Avalonia.Fonts.Inter/Assets#Inter" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="#172F47" />
+    <Setter Property="Background" Value="#F3F5F8" />
+  </Style>
+  <Style Selector="TextBlock">
+    <Setter Property="Foreground" Value="#172F47" />
+  </Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="#53677C" />
+  </Style>
+  <Style Selector="TextBlock.eyebrow">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="1.4" />
+    <Setter Property="Foreground" Value="#53677C" />
+  </Style>
+  <Style Selector="TextBlock.field-label">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="0,0,0,7" />
+  </Style>
+  <Style Selector="TextBlock.status-symbol">
+    <Setter Property="Foreground" Value="#1C58B3" />
+  </Style>
+  <Style Selector="TextBlock.status-symbol.o">
+    <Setter Property="Foreground" Value="#A14B12" />
+  </Style>
+  <Style Selector="TextBlock.rules-heading">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="0,20,0,7" />
+  </Style>
+  <Style Selector="TextBlock.rules-body">
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Foreground" Value="#41576E" />
+    <Setter Property="LineHeight" Value="23" />
+  </Style>
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="BorderBrush" Value="#DFE5ED" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="16" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="BorderBrush" Value="#C9D3E0" />
+  </Style>
+  <Style Selector="Button">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="Padding" Value="15,9" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="#205EC4" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#164DAB" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.secondary">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="BorderBrush" Value="#CDD7E3" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="#264361" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.cell">
+    <Setter Property="Background" Value="#F1F4F8" />
+    <Setter Property="BorderBrush" Value="#E1E7EF" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Margin" Value="3" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="FontSize" Value="32" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+  <Style Selector="Button.cell.available">
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.cell.available:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#E5EEFD" />
+    <Setter Property="BorderBrush" Value="#6C95D9" />
+  </Style>
+  <Style Selector="Button.cell.x">
+    <Setter Property="Foreground" Value="#1C58B3" />
+    <Setter Property="Background" Value="#EBF1FC" />
+  </Style>
+  <Style Selector="Button.cell.o">
+    <Setter Property="Foreground" Value="#A14B12" />
+    <Setter Property="Background" Value="#FFF2E6" />
+  </Style>
+  <Style Selector="Button.cell.x:pointerover /template/ ContentPresenter">
+    <Setter Property="Foreground" Value="#1C58B3" />
+    <Setter Property="Background" Value="#EBF1FC" />
+  </Style>
+  <Style Selector="Button.cell.o:pointerover /template/ ContentPresenter">
+    <Setter Property="Foreground" Value="#A14B12" />
+    <Setter Property="Background" Value="#FFF2E6" />
+  </Style>
+  <Style Selector="Button.cell.last">
+    <Setter Property="BorderBrush" Value="#718BAA" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="Button.cell.winning">
+    <Setter Property="Foreground" Value="#075E42" />
+    <Setter Property="Background" Value="#DDF3E7" />
+    <Setter Property="BorderBrush" Value="#16835F" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="Button.cell.winning:pointerover /template/ ContentPresenter">
+    <Setter Property="Foreground" Value="#075E42" />
+    <Setter Property="Background" Value="#DDF3E7" />
+    <Setter Property="BorderBrush" Value="#16835F" />
+  </Style>
+  <Style Selector="Button.cell:focus-visible /template/ ContentPresenter">
+    <Setter Property="BorderBrush" Value="#172F47" />
+    <Setter Property="BorderThickness" Value="3" />
+  </Style>
+</Styles>

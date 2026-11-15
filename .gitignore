@@ -1,0 +1,15 @@
+# Generated build output and local tools
+**/bin/
+**/obj/
+.tools/
+.artifacts/
+.vs/
+.idea/
+*.user
+*.suo
+TestResults/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

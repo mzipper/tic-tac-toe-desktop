@@ -1,0 +1,21 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore TicTacToe.sln --locked-mode
+      - run: dotnet build TicTacToe.sln --configuration Release --no-restore
+      - run: dotnet test TicTacToe.sln --configuration Release --no-build --no-restore
+      - run: dotnet format TicTacToe.sln --no-restore --verify-no-changes

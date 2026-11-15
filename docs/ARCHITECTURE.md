@@ -1,0 +1,93 @@
+# Architecture and decisions
+
+## Boundaries
+
+```mermaid
+flowchart LR
+    Views["Avalonia views / input"] --> VM["View models / match orchestration"]
+    VM --> Core["Core: state and rules"]
+    VM --> AI["IComputerOpponent"]
+    Search["ComputerOpponent"] -. implements .-> AI
+    Search --> Core
+```
+
+`Core` is an ordinary .NET class library with no Avalonia dependency. The desktop
+project references it. Tests reference both projects, but run without starting an
+Avalonia application. Framework-specific presentation could be replaced later;
+replacing a UI would still require rebuilding that UI.
+
+| Type / file | Responsibility |
+| --- | --- |
+| `GameDefinition` | Board dimensions, coordinate conversion, immutable line catalog |
+| `GameState` | Immutable position/history, validation, win/draw detection, undo |
+| `ComputerOpponent` | Off-thread move selection and bounded negamax search |
+| `MainWindowViewModel` | Pending/active setup, commands, match lifecycle, async turn guards |
+| `BoardViewModel`, `CellViewModel` | Display-ready cell state and accessible labels |
+| `MainWindow.axaml` / `Styles.axaml` | Layout, dialogs, visual hierarchy, focus styling |
+| `MainWindow.axaml.cs` | View-only sizing, keyboard routing, modal focus restoration |
+| `App.axaml.cs` | Composition root and application lifetime |
+
+## State and concurrency
+
+A move creates a new `GameState`, backed by immutable arrays. Invalid moves
+return the original state with an explanatory error. UI code never edits cells
+directly. Undo replays the retained history through the same legal-move API.
+
+The computer receives a snapshot, difficulty, and cancellation token. Search
+runs via `Task.Run`; UI updates resume on the caller's synchronization context.
+Do not add `ConfigureAwait(false)` to view-model awaits that update UI state.
+
+Reset/undo/close cancel the old turn and advance a revision. A reply is applied
+only if its revision still matches, its token is not canceled, and the position
+is still the exact snapshot that was searched. These guards handle even a
+misbehaving opponent that ignores cancellation. Each turn owns/disposes its
+cancellation source. Failures expose Retry, Undo, and New game instead of leaving
+the interface permanently busy.
+
+## SOLID in this project
+
+- **Single responsibility:** state/rules, computer search, presentation, and
+  platform input have distinct owners. Keep rule decisions out of click handlers.
+- **Open/closed:** a different computer strategy can implement the existing
+  contract. New board dimensions require explicit product/rules changes; there
+  is intentionally no speculative generic rules framework.
+- **Liskov substitution:** every opponent must return a legal move for a live
+  position (or null for a finished one), without changing its snapshot. Cancellation
+  uses the supplied token. Session guards still reject invalid/obsolete results.
+- **Interface segregation:** one small asynchronous opponent contract; no broad
+  service locator or all-purpose game service.
+- **Dependency inversion:** the view model depends on `IComputerOpponent`;
+  `App` chooses the implementation. Concrete immutable rule types remain direct
+  dependencies because they are deterministic domain values, not infrastructure.
+
+## Recorded choices
+
+1. **C# / .NET 10 / Avalonia 12:** free tools, a 2D desktop fit, and a path to Mac.
+   Windows is verified first. Dependencies and SDK are pinned; package locks are
+   committed. Runtime-specific publishing uses a separate
+   `packages.win-x64.lock.json`, so packaging cannot invalidate normal locked
+   restores. No licensed Avalonia diagnostics/hot-reload package is required.
+2. **Small MVVM implementation:** `INotifyPropertyChanged` and `ICommand` suffice.
+   No DI container or MVVM framework is needed for the present scope.
+3. **Generated geometry:** enumerate canonical straight-line directions and valid
+   starts. Tests independently enumerate four-cell sets to verify the full cube
+   catalog, rather than relying only on the generator to define its own oracle.
+4. **64-bit computer search:** the cube fits in a `ulong`; each winning line is
+   a bitmask. Alpha-beta and tactical ordering keep search bounded and responsive.
+5. **Explicit setup application:** changing a dropdown never destroys a match.
+   New game commits setup; unfinished games require confirmation.
+6. **Accessible 2D presentation:** coordinates, symbols, status text, a last-move
+   border, and keyboard navigation supplement color. Four layers stay together;
+   resizable cells keep them visible at the supported minimum window size.
+
+## Extension points and limits
+
+Add save files using versioned plain data, separate from controls. Introduce a
+storage interface only when persistence exists. A 3D view should consume the same
+core coordinates, not redefine wins. Online multiplayer would require a separate
+authoritative session/protocol design and is not supplied by the local view model.
+
+The search is intentionally single-worker, has no transposition cache, and does
+not solve cube play. The app currently has no persistent state, telemetry, or
+network calls of its own. Cross-platform libraries alone do not establish Mac
+compatibility: packaging, fonts, keyboard behavior, and signing still need testing.

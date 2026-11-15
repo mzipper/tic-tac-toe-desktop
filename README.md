@@ -1,0 +1,93 @@
+# Tic Tac Toe
+
+A free, offline C# / Avalonia desktop game. Play classic **3×3**, or one
+**4×4×4 match displayed as four 4×4 layers**. Both modes support local two-player
+and computer opponents. Windows is the first tested platform.
+
+## Run
+
+Install the .NET SDK specified in `global.json` (10.0.404, with later 10.0.4xx
+patches allowed). No paid IDE, Avalonia subscription, or online account is needed.
+
+```powershell
+dotnet restore TicTacToe.sln --locked-mode
+dotnet run --project src/TicTacToe.Desktop
+```
+
+This workspace also has a local SDK under ignored `.tools/`. On Windows, the
+wrapper finds that SDK first and otherwise uses the installed SDK:
+
+```powershell
+.\scripts\run.ps1
+```
+
+On another Windows machine without an SDK, `scripts/bootstrap.ps1` downloads the
+pinned SDK into `.tools/dotnet` and verifies its SHA-512 checksum. Then run
+`scripts/dotnet.ps1 restore TicTacToe.sln --locked-mode` and `scripts/run.ps1`.
+
+For a portable Windows build, run `scripts/publish.ps1` and launch
+`.artifacts/win-x64/TicTacToe.Desktop.exe`. Keep its whole folder together;
+the published build includes its .NET runtime and dependency notices.
+
+## Play
+
+- Choose a mode, opponent, difficulty, and your mark, then select **New game**.
+- Setup changes apply only to the next new game. An unfinished match asks before
+  resetting. X always starts; choose O to let the computer open.
+- Click any empty cell. In four-layer mode, you may play on **any** layer.
+- The last move has a stronger border. Winning cells have a green background and
+  border, and the result is announced in text.
+- **Undo turn** removes one local move, or your last turn and the computer reply.
+- **How to play** explains both variants and cross-layer diagonals.
+
+| Key | Action |
+| --- | --- |
+| Tab / Shift+Tab | Navigate controls and board cells |
+| Arrow keys | Move focus within a board |
+| Page Up / Page Down | Focus the same position on the previous / next layer |
+| Enter / Space | Activate the focused control or cell |
+| Ctrl+N / Ctrl+Z | New game / undo turn |
+| F1 / Escape | Open rules / dismiss a dialog |
+
+Easy picks random legal moves. Medium wins/blocks immediately and searches short
+tactics. Hard is unbeatable in classic mode. Four-layer Hard uses a bounded
+search, **not perfect play**.
+
+## Develop and verify
+
+```powershell
+dotnet build TicTacToe.sln --no-restore
+dotnet test TicTacToe.sln --no-build --no-restore
+dotnet format TicTacToe.sln --no-restore --verify-no-changes
+```
+
+Or use `scripts/verify.ps1` with the local SDK. The workspace sandbox needs
+single-process MSBuild and an unsandboxed test runner (the test host uses local
+sockets); this is an execution-environment restriction, not an app dependency.
+
+Use VS Code's free Avalonia extension for a XAML layout preview. The actual app
+can always be rebuilt and relaunched with `scripts/run.ps1`. No paid hot-reload
+package is installed. See [development guidance](CONTRIBUTING.md).
+
+## Repository map
+
+| Location | Responsibility |
+| --- | --- |
+| `src/TicTacToe.Core` | Immutable state, legal moves, winning lines, computer search |
+| `src/TicTacToe.Desktop` | Avalonia views, styles, MVVM presentation and match orchestration |
+| `tests/TicTacToe.Tests` | Rules, exhaustive classic AI replies, tactics, session races |
+| `docs/RULES.md` | Precise rules and coordinate examples |
+| `docs/ARCHITECTURE.md` | Boundaries, SOLID, async safety, and design decisions |
+| `docs/VERIFICATION.md` | Actual checks and remaining validation limits |
+| `AGENTS.md` | Short entry point and invariants for AI contributors |
+
+## Current scope
+
+Includes three difficulties, choice of mark, recent moves, undo, keyboard play,
+rules, reset confirmation, and highlighted wins. Matches and settings live only
+in memory; closing the app discards them. No networking, accounts, telemetry,
+sound, or 3D view. macOS builds remain untested and unbundled.
+
+The language, SDK, framework, and testing libraries are free. Dependency license
+information is in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The source
+project's own distribution license has not been selected by its owner.
