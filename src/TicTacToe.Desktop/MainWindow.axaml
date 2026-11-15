@@ -171,21 +171,21 @@
                   <Border Background="White" BorderBrush="#526D8D" BorderThickness="2" CornerRadius="10" Padding="12">
                     <StackPanel Spacing="8">
                       <TextBlock Text="1. On one board" FontSize="16" FontWeight="SemiBold" />
-                      <TextBlock Text="Four Xs in a row on any one board win. A column or diagonal on that board wins too." FontSize="13" TextWrapping="Wrap" LineHeight="19" />
-                      <ContentControl Content="{Binding RulesExamples.SingleBoard}" Margin="0,10,0,0" />
+                      <TextBlock Text="Four in a row on one board wins. The others can be empty." FontSize="13" TextWrapping="Wrap" LineHeight="19" MinHeight="38" />
+                      <ItemsControl ItemsSource="{Binding RulesExamples.OnOneBoard}" />
                     </StackPanel>
                   </Border>
                   <Border Grid.Column="2" Background="White" BorderBrush="#526D8D" BorderThickness="2" CornerRadius="10" Padding="12">
                     <StackPanel Spacing="8">
                       <TextBlock Text="2. Matching positions" FontSize="16" FontWeight="SemiBold" />
-                      <TextBlock Text="Four Xs in the same square on each board form a winning line." FontSize="13" TextWrapping="Wrap" LineHeight="19" />
+                      <TextBlock Text="Four Xs in the same square on each board form a winning line." FontSize="13" TextWrapping="Wrap" LineHeight="19" MinHeight="38" />
                       <ItemsControl ItemsSource="{Binding RulesExamples.MatchingSquares}" />
                     </StackPanel>
                   </Border>
                   <Border Grid.Column="4" Background="White" BorderBrush="#526D8D" BorderThickness="2" CornerRadius="10" Padding="12">
                     <StackPanel Spacing="8">
                       <TextBlock Text="3. A diagonal across boards" FontSize="16" FontWeight="SemiBold" />
-                      <TextBlock Text="Each X moves one square down and right on the next board." FontSize="13" TextWrapping="Wrap" LineHeight="19" />
+                      <TextBlock Text="Each X moves one square down and right on the next board." FontSize="13" TextWrapping="Wrap" LineHeight="19" MinHeight="38" />
                       <ItemsControl ItemsSource="{Binding RulesExamples.Diagonal}" />
                     </StackPanel>
                   </Border>
