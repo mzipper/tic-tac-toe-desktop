@@ -6,6 +6,29 @@ namespace TicTacToe.Tests;
 public sealed class SessionTests
 {
     [Fact]
+    public void BrowsingHelpDoesNotChangeTheMatchOrPendingSettings()
+    {
+        using var viewModel = CreateLocalMatch();
+        viewModel.PlayCell(new Cell(0, 0, 0));
+        GameState match = viewModel.State;
+        viewModel.SelectedVariant = 1;
+
+        viewModel.OpenRulesCommand.Execute(null);
+        Assert.True(viewModel.IsClassicHelp);
+        viewModel.SelectedHelpVariant = 1;
+        Assert.True(viewModel.IsFourBoardsHelp);
+        Assert.Same(match, viewModel.State);
+        Assert.Equal(1, viewModel.SelectedVariant);
+        Assert.True(viewModel.HasPendingSettings);
+        Assert.False(viewModel.ShowResetConfirmation);
+
+        viewModel.SelectedHelpVariant = 0;
+        viewModel.CloseRulesCommand.Execute(null);
+        Assert.Same(match, viewModel.State);
+        Assert.Equal(Mark.O, viewModel.State.CurrentPlayer);
+    }
+
+    [Fact]
     public void SetupChangesWaitForAnExplicitNewGame()
     {
         using var viewModel = new MainWindowViewModel(new DeferredOpponent(), TimeSpan.Zero);

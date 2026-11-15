@@ -23,6 +23,8 @@
   avoid pale-gray-on-pale-gray diagrams.
 - Every Four boards winning example shows all four boards. For a within-board
   win, show the winning marks on one board and leave the other three empty.
+- Help has its own example-mode selector. Browsing either mode must not change
+  the active match or pending new-game settings, or require starting a new game.
 - Core remains UI-independent; states and histories are immutable.
 - UI state changes occur on its owning context. Search runs off the UI thread.
 - Cancel old computer turns on reset/undo/close. Late results cannot change a

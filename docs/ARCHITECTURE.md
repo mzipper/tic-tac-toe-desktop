@@ -86,6 +86,9 @@ the interface permanently busy.
    gives plain-language instructions and visual examples, and omits geometric
    totals and implementation details. Exact geometry and search behavior remain
    documented here and in `RULES.md`.
+8. **Independent help navigation:** a separate help-mode selection controls the
+   examples. Opening help selects the active mode; browsing it never applies
+   setup changes, resets the match, or starts a new game.
 
 ## Extension points and limits
 

@@ -14,6 +14,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     private int _selectedOpponent = 1;
     private int _selectedDifficulty = 1;
     private int _selectedMark;
+    private int _selectedHelpVariant;
     private bool _isThinking;
     private bool _showRules;
     private bool _showResetConfirmation;
@@ -29,7 +30,11 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         ConfirmNewGameCommand = new RelayCommand(StartNewGame);
         CancelNewGameCommand = new RelayCommand(() => ShowResetConfirmation = false);
         UndoCommand = new RelayCommand(Undo, () => CanUndo);
-        OpenRulesCommand = new RelayCommand(() => ShowRules = true);
+        OpenRulesCommand = new RelayCommand(() =>
+        {
+            SelectedHelpVariant = IsFourBoards ? 1 : 0;
+            ShowRules = true;
+        });
         CloseRulesCommand = new RelayCommand(() => ShowRules = false);
         RetryComputerCommand = new RelayCommand(QueueComputerTurn, () => CanRetryComputer);
         CreateBoards();
@@ -37,6 +42,25 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     public string[] VariantOptions { get; } = ["Classic · 3 × 3", "Four boards · 4 × 4 each"];
+
+    public string[] HelpVariantOptions { get; } = ["Classic", "Four boards"];
+
+    public int SelectedHelpVariant
+    {
+        get => _selectedHelpVariant;
+        set
+        {
+            if (SetProperty(ref _selectedHelpVariant, value))
+            {
+                OnPropertyChanged(nameof(IsClassicHelp));
+                OnPropertyChanged(nameof(IsFourBoardsHelp));
+            }
+        }
+    }
+
+    public bool IsClassicHelp => SelectedHelpVariant == 0;
+
+    public bool IsFourBoardsHelp => SelectedHelpVariant == 1;
 
     public string[] OpponentOptions { get; } = ["Two players · same device", "Play the computer"];
 
@@ -175,8 +199,6 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     public string SetupHint => HasPendingSettings ? "New settings ready. Start a new game to apply." : "Settings apply when you start a new game. X always starts.";
 
     public bool IsFourBoards => State.Definition.Variant == GameVariant.Cube;
-
-    public bool IsClassic => !IsFourBoards;
 
     public string GameTitle => IsFourBoards ? "Four boards" : "Classic";
 
@@ -393,7 +415,6 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         }
 
         OnPropertyChanged(nameof(IsFourBoards));
-        OnPropertyChanged(nameof(IsClassic));
     }
 
     private void Refresh()

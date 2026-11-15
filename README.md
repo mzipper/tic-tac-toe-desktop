@@ -39,7 +39,8 @@ the published build includes its .NET runtime and dependency notices.
   border, and the result is announced in text.
 - **Undo turn** removes one local move, or your last turn and the computer reply.
 - **How to play** includes Rules, Winning examples, and Controls tabs. Both game
-  modes are explained; visual examples match the active mode.
+  modes are explained. Use **Examples for** inside help to view either mode
+  without changing your game or its setup. Help initially selects the active mode.
 
 | Key | Action |
 | --- | --- |

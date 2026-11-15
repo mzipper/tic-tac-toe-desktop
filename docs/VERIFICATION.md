@@ -5,7 +5,7 @@ Verified on Windows x64, 2026-11-15, with .NET SDK 10.0.404 and Avalonia 12.1.6.
 ## Automated
 
 - Build: zero warnings and errors with nullable analysis and warnings as errors.
-- 30 tests: all pass. Includes all 8 / 76 winning lines, an independently
+- 31 tests: all pass. Includes all 8 / 76 winning lines, an independently
   enumerated geometric oracle, invalid moves, immutable state, both draw cases,
   simultaneous wins, undo, and tactical cross-layer computer moves.
 - Classic Hard: exhaustively explore every human reply as X and as O; no losses.
@@ -28,7 +28,8 @@ Verified on Windows x64, 2026-11-15, with .NET SDK 10.0.404 and Avalonia 12.1.6.
   third, in separate numbered cards with dark grid outlines and larger blue Xs.
   Each example shows the complete four-board stack, including the empty boards
   in the within-board example; checked
-  in the actual Windows app. Classic examples match the active game mode.
+  in the actual Windows app. The independent help selector lets players browse
+  either mode; a session regression test ensures the match and pending setup stay intact.
 - Mouse moves, computer response, status feedback, last-move feedback, and undo.
 - Arrow-key focus movement, Page Down between layers, Ctrl+Z, F1/Escape,
   and Ctrl+N reset confirmation with safe initial focus and cancellation.

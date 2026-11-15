@@ -132,7 +132,11 @@
     <Border IsVisible="{Binding ShowRules}" Background="#99152B42" Padding="24">
       <Border Classes="card" Width="920" MaxHeight="720" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center" KeyboardNavigation.TabNavigation="Cycle">
         <Grid RowDefinitions="Auto,530,Auto">
-          <TextBlock Text="How to play" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,16" />
+          <Grid ColumnDefinitions="*,Auto,180" Margin="0,0,0,16">
+            <TextBlock Text="How to play" FontSize="25" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="Examples for" Classes="muted" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <ComboBox Grid.Column="2" ItemsSource="{Binding HelpVariantOptions}" SelectedIndex="{Binding SelectedHelpVariant}" AutomationProperties.Name="Help game mode" />
+          </Grid>
           <TabControl Grid.Row="1">
             <TabItem Header="Rules">
               <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -153,7 +157,7 @@
             </TabItem>
             <TabItem Header="Winning examples">
               <Grid Margin="0,12,0,0">
-                <StackPanel IsVisible="{Binding IsClassic}" Spacing="18" VerticalAlignment="Center">
+                <StackPanel IsVisible="{Binding IsClassicHelp}" Spacing="18" VerticalAlignment="Center">
                   <TextBlock Text="Three Xs across the top row win." FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
                   <ItemsControl ItemsSource="{Binding RulesExamples.ClassicRow}" HorizontalAlignment="Center">
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" Rows="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -167,7 +171,7 @@
                   </ItemsControl>
                   <TextBlock Text="A column or either corner-to-corner diagonal wins too." Classes="rules-body" HorizontalAlignment="Center" />
                 </StackPanel>
-                <Grid IsVisible="{Binding IsFourBoards}" ColumnDefinitions="*,14,*,14,*">
+                <Grid IsVisible="{Binding IsFourBoardsHelp}" ColumnDefinitions="*,14,*,14,*">
                   <Border Background="White" BorderBrush="#526D8D" BorderThickness="2" CornerRadius="10" Padding="12">
                     <StackPanel Spacing="8">
                       <TextBlock Text="1. On one board" FontSize="16" FontWeight="SemiBold" />
