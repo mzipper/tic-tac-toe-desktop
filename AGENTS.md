@@ -13,6 +13,11 @@
 - Use free C#/.NET and Avalonia tooling. No paid dependency or service requirement.
 - Four 4×4 layers are ONE game. Include all 76 straight lines, including space
   diagonals. Any empty position on any layer is legal. X starts.
+- Player-facing name: **Four boards**, each 4×4. Stack them in one column, fully
+  visible without scrolling at the supported minimum size. Do not label this
+  mode 4×4×4 in the UI. Core geometry and developer documentation may use that model.
+- UI/help copy addresses players. Keep cell/line totals, search algorithms, and
+  programmer information in developer docs. Help should use short visual examples.
 - Core remains UI-independent; states and histories are immutable.
 - UI state changes occur on its owning context. Search runs off the UI thread.
 - Cancel old computer turns on reset/undo/close. Late results cannot change a

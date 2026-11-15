@@ -13,13 +13,16 @@ Highlight every winning line completed by the final move.
 One 3×3 board. Three matching marks in a row, column, or either diagonal win.
 There are 8 lines and 9 cells.
 
-## Four layers
+## Four boards
 
-One 4×4×4 game with 64 cells, displayed as four boards in reading order:
+Four 4×4 boards form one game. Display all four vertically, in order, without
+scrolling:
 
 ```text
-Layer 1    Layer 2
-Layer 3    Layer 4
+Board 1
+Board 2
+Board 3
+Board 4
 ```
 
 These are logical slices of a cube. Screen placement does not define winning
@@ -37,7 +40,9 @@ Total: **76 winning lines**. A line has four equally spaced coordinates. Each
 coordinate changes by -1, 0, or +1 on each step, with at least one changing.
 Arbitrary zigzags or bent paths do not count.
 
-UI coordinates: `L1 A1` means layer 1, column A, row 1. Examples:
+Developer notation: `L1 A1` means board 1, column A, row 1. The game labels its
+boards plainly; detailed positions remain available in tooltips and accessible
+labels. Examples:
 
 | Type | Winning positions |
 | --- | --- |
@@ -46,6 +51,7 @@ UI coordinates: `L1 A1` means layer 1, column A, row 1. Examples:
 | Vertical-plane diagonal | L1 A2 → L2 B2 → L3 C2 → L4 D2 |
 | Space diagonal | L1 A1 → L2 B2 → L3 C3 → L4 D4 |
 
+The internal geometry is a cube model; this is not the player-facing mode name.
 Code uses zero-based `(Layer, Row, Column)` and flattens to
 `((layer * size) + row) * size + column`. UI labels are one-based / A–D.
 

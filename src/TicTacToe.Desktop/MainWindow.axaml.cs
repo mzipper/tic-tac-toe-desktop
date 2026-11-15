@@ -34,7 +34,7 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        if (eventArgs.PropertyName == nameof(MainWindowViewModel.BoardColumns))
+        if (eventArgs.PropertyName == nameof(MainWindowViewModel.IsFourBoards))
         {
             Dispatcher.UIThread.Post(ResizeCells, DispatcherPriority.Loaded);
         }

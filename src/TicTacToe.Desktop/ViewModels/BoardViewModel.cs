@@ -8,10 +8,9 @@ public sealed class BoardViewModel
     public BoardViewModel(GameDefinition definition, int layer, Action<Cell> play)
     {
         Size = definition.Size;
-        Title = definition.Variant == GameVariant.Classic ? "THE BOARD" : $"LAYER {layer + 1:00}";
-        Subtitle = $"{Size} × {Size}";
-        Columns = Enumerable.Range(0, Size).Select(index => ((char)('A' + index)).ToString()).ToArray();
-        Rows = Enumerable.Range(1, Size).Select(index => index.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        Title = $"Board {layer + 1}";
+        LabelWidth = definition.LayerCount > 1 ? 64 : 0;
+        ShowLabel = definition.LayerCount > 1;
         Cells = Enumerable.Range(0, Size * Size)
             .Select(index => new CellViewModel(new Cell(layer, index / Size, index % Size), play))
             .ToImmutableArray();
@@ -21,11 +20,9 @@ public sealed class BoardViewModel
 
     public string Title { get; }
 
-    public string Subtitle { get; }
+    public double LabelWidth { get; }
 
-    public string[] Columns { get; }
-
-    public string[] Rows { get; }
+    public bool ShowLabel { get; }
 
     public ImmutableArray<CellViewModel> Cells { get; }
 }
@@ -72,7 +69,7 @@ public sealed class CellViewModel : ObservableObject
         }
     }
 
-    public double MarkFontSize => Math.Clamp(CellSize * 0.58, 20, 64);
+    public double MarkFontSize => Math.Clamp(CellSize * 0.58, 12, 64);
 
     public string AccessibleName => $"Board {Position.Layer + 1}, column {(char)('A' + Position.Column)}, row {Position.Row + 1}: {(_mark == Mark.Empty ? "empty" : _mark.ToString())}{(_isWinning ? ", winning line" : _isLastMove ? ", last move" : string.Empty)}";
 

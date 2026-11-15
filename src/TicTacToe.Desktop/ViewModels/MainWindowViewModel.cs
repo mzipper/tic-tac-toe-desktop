@@ -36,7 +36,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         Refresh();
     }
 
-    public string[] VariantOptions { get; } = ["Classic · 3 × 3", "Four layers · 4 × 4 × 4"];
+    public string[] VariantOptions { get; } = ["Classic · 3 × 3", "Four boards · 4 × 4 each"];
 
     public string[] OpponentOptions { get; } = ["Two players · same device", "Play the computer"];
 
@@ -46,7 +46,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<BoardViewModel> Boards { get; } = [];
 
-    public ObservableCollection<string> RecentMoves { get; } = [];
+    public RulesExamplesViewModel RulesExamples { get; } = new();
 
     public GameState State { get; private set; } = GameState.Create(GameVariant.Classic);
 
@@ -174,15 +174,17 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
     public string SetupHint => HasPendingSettings ? "New settings ready. Start a new game to apply." : "Settings apply when you start a new game. X always starts.";
 
-    public int BoardColumns => State.Definition.LayerCount == 1 ? 1 : 2;
+    public bool IsFourBoards => State.Definition.Variant == GameVariant.Cube;
 
-    public string GameTitle => State.Definition.Variant == GameVariant.Classic ? "Classic tic tac toe" : "Four boards. One game.";
+    public bool IsClassic => !IsFourBoards;
+
+    public string GameTitle => IsFourBoards ? "Four boards" : "Classic";
 
     public string GameDescription => State.Definition.Variant == GameVariant.Classic
-        ? "A familiar game. Find your three in a row."
-        : "Connect four within a layer or in a straight line through layers.";
+        ? "Get three in a row to win."
+        : "Get four in a row, on one board or across the boards.";
 
-    public string MatchLabel => $"{(_activeSettings.AgainstComputer ? $"VS COMPUTER · {_activeSettings.Difficulty.ToString().ToUpperInvariant()}" : "LOCAL TWO-PLAYER")}  /  {(State.Definition.Variant == GameVariant.Classic ? "3 × 3" : "4 × 4 × 4")}";
+    public string MatchLabel => _activeSettings.AgainstComputer ? $"Against the computer · {_activeSettings.Difficulty}" : "Two players";
 
     public string StatusTitle => State.Winner != Mark.Empty
         ? $"{State.Winner} wins!"
@@ -192,19 +194,18 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         : _activeSettings.AgainstComputer ? "Your turn" : $"{State.CurrentPlayer}'s turn";
 
     public string StatusDescription => State.Winner != Mark.Empty
-        ? $"{PlayerName(State.Winner)} completed {(State.WinningLines.Length == 1 ? "a winning line" : $"{State.WinningLines.Length} winning lines")}. Play again?"
-        : State.IsDraw ? "Every cell is filled. Start a new game for a rematch."
+        ? "Start a new game to play again."
+        : State.IsDraw ? "No empty squares left. Play again?"
         : IsThinking ? $"Playing as {State.CurrentPlayer}. You can undo or start a new game."
         : _computerFailed ? "Retry the computer move, undo, or start a new game."
-        : $"Place {State.CurrentPlayer} in any empty cell{(State.Definition.LayerCount > 1 ? " on any layer" : string.Empty)}.";
+        : $"Place {State.CurrentPlayer} in an empty square{(IsFourBoards ? " on any board" : string.Empty)}.";
 
     public string StatusSymbol => State.Winner != Mark.Empty ? State.Winner.ToString() : State.IsDraw ? "=" : State.CurrentPlayer.ToString();
 
     public bool IsOTurn => StatusSymbol == "O";
 
-    public string MoveCountLabel => $"{State.Moves.Length} / {State.Definition.CellCount} cells played";
-
-    public string LastMoveLabel => State.Moves.IsEmpty ? "The board is yours." : $"Last move: {State.Moves[^1].Player} at {DescribeCell(State.Moves[^1].Cell)}";
+    public string LastMoveLabel => State.Moves.IsEmpty ? "X goes first." :
+        $"Last move: {State.Moves[^1].Player}{(IsFourBoards ? $" on Board {State.Moves[^1].Cell.Layer + 1}" : string.Empty)}.";
 
     public string XPlayerLabel => PlayerName(Mark.X);
 
@@ -231,11 +232,14 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
     public void ResizeCells(double hostWidth, double hostHeight)
     {
-        int columns = BoardColumns;
+        int boardCount = State.Definition.LayerCount;
         int size = State.Definition.Size;
-        double width = (hostWidth / columns) - 66;
-        double height = (hostHeight / columns) - 80;
-        double cellSize = Math.Clamp(Math.Floor(Math.Min(width, height) / size) - 6, 28, 116);
+        const double boardPadding = 16;
+        const double boardGap = 8;
+        const double squareSpacing = 4;
+        double width = hostWidth - (IsFourBoards ? 86 : 22);
+        double height = (hostHeight - ((boardCount - 1) * boardGap)) / boardCount - boardPadding;
+        double cellSize = Math.Clamp(Math.Floor(Math.Min(width, height) / size) - squareSpacing, 16, IsFourBoards ? 64 : 116);
         foreach (CellViewModel cell in Boards.SelectMany(board => board.Cells))
         {
             cell.CellSize = cellSize;
@@ -388,7 +392,8 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
             Boards.Add(new BoardViewModel(State.Definition, layer, PlayCell));
         }
 
-        OnPropertyChanged(nameof(BoardColumns));
+        OnPropertyChanged(nameof(IsFourBoards));
+        OnPropertyChanged(nameof(IsClassic));
     }
 
     private void Refresh()
@@ -398,17 +403,11 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
             cell.Update(State, IsHumanTurn);
         }
 
-        RecentMoves.Clear();
-        foreach ((Move move, int index) in State.Moves.Select((move, index) => (move, index)).TakeLast(6).Reverse())
-        {
-            RecentMoves.Add($"{index + 1:00}    {move.Player}    {DescribeCell(move.Cell)}");
-        }
-
         foreach (string property in new[]
         {
             nameof(State), nameof(GameTitle), nameof(GameDescription), nameof(MatchLabel),
             nameof(StatusTitle), nameof(StatusDescription), nameof(StatusSymbol), nameof(IsOTurn),
-            nameof(MoveCountLabel), nameof(LastMoveLabel), nameof(XPlayerLabel), nameof(OPlayerLabel),
+            nameof(LastMoveLabel), nameof(XPlayerLabel), nameof(OPlayerLabel),
             nameof(HasMoves), nameof(CanUndo), nameof(CanRetryComputer), nameof(HasPendingSettings), nameof(SetupHint),
         })
         {
@@ -422,10 +421,6 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     private string PlayerName(Mark mark) => !_activeSettings.AgainstComputer
         ? $"Player {mark}"
         : mark == _activeSettings.HumanMark ? "You" : "Computer";
-
-    private string DescribeCell(Cell cell) => State.Definition.LayerCount == 1
-        ? $"{(char)('A' + cell.Column)}{cell.Row + 1}"
-        : $"L{cell.Layer + 1} · {(char)('A' + cell.Column)}{cell.Row + 1}";
 
     private sealed record MatchSettings(GameVariant Variant, bool AgainstComputer, Difficulty Difficulty, Mark HumanMark);
 }

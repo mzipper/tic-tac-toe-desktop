@@ -1,7 +1,7 @@
 # Tic Tac Toe
 
-A free, offline C# / Avalonia desktop game. Play classic **3×3**, or one
-**4×4×4 match displayed as four 4×4 layers**. Both modes support local two-player
+A free, offline C# / Avalonia desktop game. Play classic **3×3**, or
+**four 4×4 boards in one game**, stacked in a single column. Both modes support local two-player
 and computer opponents. Windows is the first tested platform.
 
 ## Run
@@ -34,11 +34,11 @@ the published build includes its .NET runtime and dependency notices.
 - Choose a mode, opponent, difficulty, and your mark, then select **New game**.
 - Setup changes apply only to the next new game. An unfinished match asks before
   resetting. X always starts; choose O to let the computer open.
-- Click any empty cell. In four-layer mode, you may play on **any** layer.
+- Click any empty square. In Four boards mode, you may play on **any** board.
 - The last move has a stronger border. Winning cells have a green background and
   border, and the result is announced in text.
 - **Undo turn** removes one local move, or your last turn and the computer reply.
-- **How to play** explains both variants and cross-layer diagonals.
+- **How to play** shows short instructions and visual examples for the active mode.
 
 | Key | Action |
 | --- | --- |
@@ -83,7 +83,7 @@ package is installed. See [development guidance](CONTRIBUTING.md).
 
 ## Current scope
 
-Includes three difficulties, choice of mark, recent moves, undo, keyboard play,
+Includes three difficulties, choice of mark, last-move feedback, undo, keyboard play,
 rules, reset confirmation, and highlighted wins. Matches and settings live only
 in memory; closing the app discards them. No networking, accounts, telemetry,
 sound, or 3D view. macOS builds remain untested and unbundled.

@@ -23,6 +23,7 @@ replacing a UI would still require rebuilding that UI.
 | `ComputerOpponent` | Off-thread move selection and bounded negamax search |
 | `MainWindowViewModel` | Pending/active setup, commands, match lifecycle, async turn guards |
 | `BoardViewModel`, `CellViewModel` | Display-ready cell state and accessible labels |
+| `RulesExamplesViewModel` | Non-interactive examples for player-facing help |
 | `MainWindow.axaml` / `Styles.axaml` | Layout, dialogs, visual hierarchy, focus styling |
 | `MainWindow.axaml.cs` | View-only sizing, keyboard routing, modal focus restoration |
 | `App.axaml.cs` | Composition root and application lifetime |
@@ -77,8 +78,14 @@ the interface permanently busy.
 5. **Explicit setup application:** changing a dropdown never destroys a match.
    New game commits setup; unfinished games require confirmation.
 6. **Accessible 2D presentation:** coordinates, symbols, status text, a last-move
-   border, and keyboard navigation supplement color. Four layers stay together;
-   resizable cells keep them visible at the supported minimum window size.
+   border, and keyboard navigation supplement color. Four boards form one vertical
+   column; status lives beside it to preserve vertical space. Board labels sit to
+   the left of their squares. Resizable cells keep the complete stack visible at
+   the supported minimum window size. Position details use tooltips/accessibility.
+7. **Player/developer information boundary:** the app calls the mode Four boards,
+   gives plain-language instructions and visual examples, and omits geometric
+   totals and implementation details. Exact geometry and search behavior remain
+   documented here and in `RULES.md`.
 
 ## Extension points and limits
 

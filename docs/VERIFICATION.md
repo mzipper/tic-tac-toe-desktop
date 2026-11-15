@@ -17,10 +17,14 @@ Verified on Windows x64, 2026-11-15, with .NET SDK 10.0.404 and Avalonia 12.1.6.
 ## Actual desktop checks
 
 - Run both the development app and the self-contained Windows executable.
-- Classic and four-layer layouts; all 64 cells visible together.
-- Default 1220×890 and minimum 980×780 logical window sizes; smaller marks scale
-  with cells, and the setup sidebar scrolls when needed.
-- Mouse moves, computer response, status feedback, recent moves, and undo.
+- Classic and Four boards layouts; all four boards form one vertical column.
+- Default 1220×890 and minimum 980×780 logical window sizes; the complete board
+  stack and setup controls fit without scrolling. Marks scale with their squares.
+- Player-facing copy omits geometric totals and implementation details. The
+  mode is called Four boards, with four 4×4 boards in one game.
+- How to play gives short instructions for the active mode and visual examples
+  for matching-square and diagonal wins across boards.
+- Mouse moves, computer response, status feedback, last-move feedback, and undo.
 - Arrow-key focus movement, Page Down between layers, Ctrl+Z, F1/Escape,
   and Ctrl+N reset confirmation with safe initial focus and cancellation.
 - Rules overlay blocks underlying input and returns focus when dismissed.
