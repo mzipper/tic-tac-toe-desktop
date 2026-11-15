@@ -35,14 +35,17 @@
     <Setter Property="Margin" Value="0,20,0,7" />
   </Style>
   <Style Selector="Border.rule-square">
-    <Setter Property="Background" Value="#EAF0F8" />
+    <Setter Property="Background" Value="White" />
+    <Setter Property="BorderBrush" Value="#7A8DA3" />
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="2" />
-    <Setter Property="Width" Value="14" />
-    <Setter Property="Height" Value="14" />
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
     <Setter Property="Margin" Value="1" />
   </Style>
   <Style Selector="Border.rule-square.marked">
     <Setter Property="Background" Value="#1C58B3" />
+    <Setter Property="BorderBrush" Value="#164487" />
   </Style>
   <Style Selector="TextBlock.rules-body">
     <Setter Property="TextWrapping" Value="Wrap" />

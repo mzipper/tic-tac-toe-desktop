@@ -22,8 +22,11 @@ Verified on Windows x64, 2026-11-15, with .NET SDK 10.0.404 and Avalonia 12.1.6.
   stack and setup controls fit without scrolling. Marks scale with their squares.
 - Player-facing copy omits geometric totals and implementation details. The
   mode is called Four boards, with four 4×4 boards in one game.
-- How to play gives short instructions for the active mode and visual examples
-  for matching-square and diagonal wins across boards.
+- How to play retains player rules, opponent choices, detailed undo/reset behavior,
+  board feedback, and keyboard controls across three tabs. Examples show a win
+  within one board first, matching positions second, and a diagonal across boards
+  third, in separate numbered cards with dark grid outlines and larger blue Xs; checked
+  in the actual Windows app. Classic examples match the active game mode.
 - Mouse moves, computer response, status feedback, last-move feedback, and undo.
 - Arrow-key focus movement, Page Down between layers, Ctrl+Z, F1/Escape,
   and Ctrl+N reset confirmation with safe initial focus and cancellation.

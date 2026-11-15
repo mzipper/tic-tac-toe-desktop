@@ -38,7 +38,8 @@ the published build includes its .NET runtime and dependency notices.
 - The last move has a stronger border. Winning cells have a green background and
   border, and the result is announced in text.
 - **Undo turn** removes one local move, or your last turn and the computer reply.
-- **How to play** shows short instructions and visual examples for the active mode.
+- **How to play** includes Rules, Winning examples, and Controls tabs. Both game
+  modes are explained; visual examples match the active mode.
 
 | Key | Action |
 | --- | --- |

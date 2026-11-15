@@ -18,6 +18,9 @@
   mode 4×4×4 in the UI. Core geometry and developer documentation may use that model.
 - UI/help copy addresses players. Keep cell/line totals, search algorithms, and
   programmer information in developer docs. Help should use short visual examples.
+- Removing technical information must preserve useful gameplay and control
+  explanations. Give examples separate labeled panels and clearly outlined grids;
+  avoid pale-gray-on-pale-gray diagrams.
 - Core remains UI-independent; states and histories are immutable.
 - UI state changes occur on its owning context. Search runs off the UI thread.
 - Cancel old computer turns on reset/undo/close. Late results cannot change a
