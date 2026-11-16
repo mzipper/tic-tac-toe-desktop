@@ -2,6 +2,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="TicTacToe.Desktop.App"
              RequestedThemeVariant="Light">
+  <Application.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://TicTacToe.Desktop/Icons.axaml" />
+  </ResourceDictionary.MergedDictionaries></ResourceDictionary></Application.Resources>
   <Application.Styles>
     <FluentTheme />
     <StyleInclude Source="avares://TicTacToe.Desktop/Styles.axaml" />

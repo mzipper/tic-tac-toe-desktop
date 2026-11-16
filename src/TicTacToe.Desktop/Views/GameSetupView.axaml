@@ -1,0 +1,103 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TicTacToe.Desktop.ViewModels"
+             x:Class="TicTacToe.Desktop.Views.GameSetupView" x:Name="Root"
+             x:DataType="vm:GameSetupViewModel">
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="{x:Type vm:PreviewBoardViewModel}" x:DataType="vm:PreviewBoardViewModel">
+      <ItemsControl ItemsSource="{Binding Squares}" Margin="0,3" HorizontalAlignment="Center">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="{Binding Size}" Rows="{Binding Size}" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PreviewSquareViewModel">
+            <Border Width="{Binding Size}"
+                    Height="{Binding Size}"
+                    Background="White" BorderBrush="#7A8DA3" BorderThickness="1" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <Grid>
+    <StackPanel IsVisible="{Binding IsChoosingMode}">
+      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,24">
+        <TextBlock Text="Choose a Game Mode" Classes="page-title" />
+        <Button Grid.Column="1" Content="×" Classes="secondary" Width="40" Padding="0" IsVisible="{Binding #Root.CanClose}"
+                Command="{Binding #Root.CloseCommand}" AutomationProperties.Name="Close game mode selection" />
+      </Grid>
+      <Grid ColumnDefinitions="*,16,*">
+        <Button x:Name="ClassicModeButton" Classes="mode-card" Command="{Binding ChooseClassicCommand}" AutomationProperties.Name="Classic, 3 by 3. Get three in a row.">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Classic" Classes="mode-name" />
+            <TextBlock Text="3×3" Classes="muted" HorizontalAlignment="Center" />
+            <Grid Height="208"><ItemsControl ItemsSource="{Binding ClassicPreview}" VerticalAlignment="Center" /></Grid>
+            <TextBlock Text="Get three in a row." Classes="muted" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Grid.Column="2" Classes="mode-card" Command="{Binding ChooseFourBoardsCommand}" AutomationProperties.Name="Four Boards, 4 by 4 each. Get four in a row.">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Four Boards" Classes="mode-name" />
+            <TextBlock Text="4×4 each" Classes="muted" HorizontalAlignment="Center" />
+            <Grid Height="208"><ItemsControl ItemsSource="{Binding FourBoardsPreview}" VerticalAlignment="Center" /></Grid>
+            <TextBlock Text="Get four in a row." Classes="muted" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </StackPanel>
+    <StackPanel IsVisible="{Binding IsChoosingSettings}">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Game Mode" Classes="muted" FontSize="12" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding ModeTitle}" Classes="page-title" />
+        </StackPanel>
+        <Button Grid.Column="1" Content="×" Classes="secondary" Width="40" Padding="0" IsVisible="{Binding #Root.CanClose}"
+                Command="{Binding #Root.CloseCommand}" AutomationProperties.Name="Close settings" />
+      </Grid>
+      <TextBlock Text="{Binding ModeDescription}" Classes="muted" Margin="0,6,0,0" />
+      <Button Content="See how to play" Classes="text-link" Command="{Binding OpenHelpCommand}" HorizontalAlignment="Left" Margin="0,4,0,0" />
+      <StackPanel MinHeight="320">
+        <StackPanel Margin="0,24,0,0">
+          <TextBlock Text="Opponent" Classes="field-label" />
+          <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="ComputerChoice" Classes="choice first" Width="180" GroupName="{Binding #Root.OpponentGroup}"
+                         IsChecked="{Binding IsComputer, Mode=TwoWay}" AutomationProperties.Name="Computer">
+              <StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{StaticResource MonitorIcon}" Width="16" Height="16" /><TextBlock Text="Computer" VerticalAlignment="Center" /></StackPanel>
+            </RadioButton>
+            <RadioButton Classes="choice last" Width="180" Margin="-1,0,0,0" GroupName="{Binding #Root.OpponentGroup}"
+                         IsChecked="{Binding IsAnotherPlayer, Mode=TwoWay}" AutomationProperties.Name="Another player">
+              <StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{StaticResource PersonIcon}" Width="16" Height="16" /><TextBlock Text="Another player" VerticalAlignment="Center" /></StackPanel>
+            </RadioButton>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel IsVisible="{Binding IsComputer}">
+          <StackPanel Margin="0,24,0,0">
+            <TextBlock Text="Difficulty" Classes="field-label" />
+            <StackPanel Orientation="Horizontal">
+              <RadioButton Classes="choice first" Width="112" Content="Easy" GroupName="{Binding #Root.DifficultyGroup}" IsChecked="{Binding IsEasy, Mode=TwoWay}" />
+              <RadioButton Classes="choice" Width="112" Margin="-1,0,0,0" Content="Medium" GroupName="{Binding #Root.DifficultyGroup}" IsChecked="{Binding IsMedium, Mode=TwoWay}" />
+              <RadioButton Classes="choice last" Width="112" Margin="-1,0,0,0" Content="Hard" GroupName="{Binding #Root.DifficultyGroup}" IsChecked="{Binding IsHard, Mode=TwoWay}" />
+            </StackPanel>
+            <TextBlock Text="{Binding DifficultyDescription}" Classes="muted" Margin="0,8,0,0" TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel Margin="0,24,0,0">
+            <TextBlock Text="Your Mark" Classes="field-label" />
+            <StackPanel Orientation="Horizontal">
+              <RadioButton Classes="choice first" Width="180" GroupName="{Binding #Root.MarkGroup}" IsChecked="{Binding IsX, Mode=TwoWay}" AutomationProperties.Name="X, you go first">
+                <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Text="X" Foreground="#1C58B3" FontSize="20" FontWeight="SemiBold" /><TextBlock Text="You go first" VerticalAlignment="Center" /></StackPanel>
+              </RadioButton>
+              <RadioButton Classes="choice last" Width="180" Margin="-1,0,0,0" GroupName="{Binding #Root.MarkGroup}" IsChecked="{Binding IsO, Mode=TwoWay}" AutomationProperties.Name="O, you go second">
+                <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Text="O" Foreground="#A14B12" FontSize="20" FontWeight="SemiBold" /><TextBlock Text="You go second" VerticalAlignment="Center" /></StackPanel>
+              </RadioButton>
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel IsVisible="{Binding IsAnotherPlayer}" Orientation="Horizontal" Spacing="6" Margin="0,24,0,0">
+          <TextBlock Text="X" FontSize="20" FontWeight="SemiBold" Foreground="#1C58B3" /><TextBlock Text="goes first." FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+      </StackPanel>
+      <Grid ColumnDefinitions="*,Auto" Margin="0,48,0,0">
+        <Button Content="Back" Classes="secondary action" Command="{Binding BackCommand}" HorizontalAlignment="Left" />
+        <Button Grid.Column="1" Content="Start Game" Classes="primary action" Command="{Binding StartGameCommand}" />
+      </Grid>
+    </StackPanel>
+  </Grid>
+</UserControl>

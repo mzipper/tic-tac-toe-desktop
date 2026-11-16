@@ -1,7 +1,8 @@
 using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TicTacToe.Core;
@@ -11,20 +12,27 @@ namespace TicTacToe.Desktop;
 
 public sealed partial class MainWindow : Window
 {
-    private IInputElement? _previousFocus;
+    private IInputElement? _matchFocus;
+    private IInputElement? _helpFocus;
+    private MainWindowViewModel? _viewModel;
 
     public MainWindow()
     {
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
+        Opened += (_, _) => StartupSetup.FocusInitialControl();
     }
 
     private void OnDataContextChanged(object? sender, EventArgs eventArgs)
     {
-        if (DataContext is MainWindowViewModel viewModel)
+        if (_viewModel is not null)
         {
-            viewModel.PropertyChanged += OnViewModelChanged;
+            _viewModel.PropertyChanged -= OnViewModelChanged;
         }
+
+        _viewModel = DataContext as MainWindowViewModel;
+        if (_viewModel is not null) { _viewModel.PropertyChanged += OnViewModelChanged; }
+        UpdatePlayLayout();
     }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs eventArgs)
@@ -36,22 +44,49 @@ public sealed partial class MainWindow : Window
 
         if (eventArgs.PropertyName == nameof(MainWindowViewModel.IsFourBoards))
         {
-            Dispatcher.UIThread.Post(ResizeCells, DispatcherPriority.Loaded);
+            UpdatePlayLayout();
+            Dispatcher.UIThread.Post(() =>
+            {
+                ResizeCells();
+                if (viewModel.HasActiveMatch && !viewModel.ShowSetup && !viewModel.ShowRules) { FocusFirstCell(); }
+            }, DispatcherPriority.Loaded);
         }
 
-        if (eventArgs.PropertyName is nameof(MainWindowViewModel.ShowRules) or nameof(MainWindowViewModel.ShowResetConfirmation))
+        if (eventArgs.PropertyName == nameof(MainWindowViewModel.ShowSetup))
         {
-            if (viewModel.ShowRules || viewModel.ShowResetConfirmation)
+            if (viewModel.ShowSetup)
             {
-                _previousFocus = FocusManager?.GetFocusedElement();
-                Dispatcher.UIThread.Post(() => (viewModel.ShowRules ? CloseRulesButton : KeepPlayingButton).Focus());
+                _matchFocus = FocusManager?.GetFocusedElement();
+                DialogSetup.FocusInitialControl();
             }
             else
             {
-                Dispatcher.UIThread.Post(() => _previousFocus?.Focus());
+                Dispatcher.UIThread.Post(() => _matchFocus?.Focus());
             }
         }
+
+        if (eventArgs.PropertyName == nameof(MainWindowViewModel.ShowRules))
+        {
+            if (viewModel.ShowRules) { _helpFocus = FocusManager?.GetFocusedElement(); Dispatcher.UIThread.Post(() => CloseRulesButton.Focus()); }
+            else { Dispatcher.UIThread.Post(() => _helpFocus?.Focus()); }
+        }
+
+        if (eventArgs.PropertyName == nameof(MainWindowViewModel.ShowResetConfirmation) && viewModel.ShowResetConfirmation)
+        {
+            Dispatcher.UIThread.Post(() => KeepPlayingButton.Focus());
+        }
     }
+
+    private void UpdatePlayLayout()
+    {
+        bool fourBoards = _viewModel?.IsFourBoards == true;
+        GameArea.MaxWidth = fourBoards ? 900 : 600;
+        GameArea.ColumnDefinitions = new ColumnDefinitions(fourBoards ? "*,24,320" : "*");
+        Grid.SetColumn(FourStatusHost, fourBoards ? 2 : 0);
+    }
+
+    private void FocusFirstCell() => this.GetVisualDescendants().OfType<Button>()
+        .FirstOrDefault(button => button.DataContext is CellViewModel)?.Focus();
 
     private void OnBoardHostSizeChanged(object? sender, SizeChangedEventArgs eventArgs) => ResizeCells();
 
@@ -59,7 +94,9 @@ public sealed partial class MainWindow : Window
     {
         if (DataContext is MainWindowViewModel viewModel)
         {
-            viewModel.ResizeCells(BoardHost.Bounds.Width, BoardHost.Bounds.Height);
+            double supportingContentHeight = viewModel.IsFourBoards ? 0 :
+                ClassicStatusHost.DesiredSize.Height + ClassicResultsSlot.MinHeight + (2 * BoardComposition.Spacing);
+            viewModel.ResizeCells(BoardHost.Bounds.Width, BoardHost.Bounds.Height - supportingContentHeight);
         }
     }
 
@@ -85,6 +122,18 @@ public sealed partial class MainWindow : Window
         {
             viewModel.OpenRulesCommand.Execute(null);
             eventArgs.Handled = true;
+            return;
+        }
+
+        if (viewModel.ShowSetup)
+        {
+            if (eventArgs.Key == Key.Escape)
+            {
+                if (viewModel.HasActiveMatch) { viewModel.CancelNewGameCommand.Execute(null); }
+                else { viewModel.Setup.BackCommand.Execute(null); }
+                eventArgs.Handled = true;
+            }
+
             return;
         }
 

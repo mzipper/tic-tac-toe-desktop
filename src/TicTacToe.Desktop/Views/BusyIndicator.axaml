@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="TicTacToe.Desktop.Views.BusyIndicator" IsHitTestVisible="False" Focusable="False">
+  <UserControl.Styles>
+    <Style Selector="Ellipse.dot"><Setter Property="Fill" Value="#53677C" /><Setter Property="Opacity" Value="0.5" /></Style>
+    <Style Selector="UserControl.motion Ellipse.first">
+      <Style.Animations><Animation Duration="0:0:1.2" IterationCount="Infinite"><KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.35" /></KeyFrame><KeyFrame Cue="30%"><Setter Property="Opacity" Value="1" /></KeyFrame><KeyFrame Cue="60%"><Setter Property="Opacity" Value="0.35" /></KeyFrame><KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.35" /></KeyFrame></Animation></Style.Animations>
+    </Style>
+    <Style Selector="UserControl.motion Ellipse.second">
+      <Style.Animations><Animation Duration="0:0:1.2" Delay="0:0:0.16" IterationCount="Infinite"><KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.35" /></KeyFrame><KeyFrame Cue="30%"><Setter Property="Opacity" Value="1" /></KeyFrame><KeyFrame Cue="60%"><Setter Property="Opacity" Value="0.35" /></KeyFrame><KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.35" /></KeyFrame></Animation></Style.Animations>
+    </Style>
+    <Style Selector="UserControl.motion Ellipse.third">
+      <Style.Animations><Animation Duration="0:0:1.2" Delay="0:0:0.32" IterationCount="Infinite"><KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.35" /></KeyFrame><KeyFrame Cue="30%"><Setter Property="Opacity" Value="1" /></KeyFrame><KeyFrame Cue="60%"><Setter Property="Opacity" Value="0.35" /></KeyFrame><KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.35" /></KeyFrame></Animation></Style.Animations>
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Orientation="Horizontal" Spacing="4">
+    <Ellipse Classes="dot first" Width="5" Height="5" /><Ellipse Classes="dot second" Width="5" Height="5" /><Ellipse Classes="dot third" Width="5" Height="5" />
+  </StackPanel>
+</UserControl>

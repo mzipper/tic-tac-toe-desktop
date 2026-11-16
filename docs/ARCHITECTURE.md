@@ -22,6 +22,10 @@ replacing a UI would still require rebuilding that UI.
 | `GameState` | Immutable position/history, validation, win/draw detection, undo |
 | `ComputerOpponent` | Off-thread move selection and bounded negamax search |
 | `MainWindowViewModel` | Pending/active setup, commands, match lifecycle, async turn guards |
+| `GameSetupViewModel`, `MatchSettings` | Draft choices, mode/settings navigation, immutable match configuration |
+| `Views/GameSetupView` | Shared startup and popup presentation, native exclusive choices and view-only focus |
+| `Views/BusyIndicator` | Three-dot activity animation and Windows reduced-animation preference |
+| `Views/MatchStatusView`, `Views/MatchResultView` | Shared match information and result/action groups |
 | `BoardViewModel`, `CellViewModel` | Display-ready cell state and accessible labels |
 | `RulesExamplesViewModel` | Non-interactive examples for player-facing help |
 | `MainWindow.axaml` / `Styles.axaml` | Layout, dialogs, visual hierarchy, focus styling |
@@ -75,19 +79,28 @@ the interface permanently busy.
    catalog, rather than relying only on the generator to define its own oracle.
 4. **64-bit computer search:** the cube fits in a `ulong`; each winning line is
    a bitmask. Alpha-beta and tactical ordering keep search bounded and responsive.
-5. **Explicit setup application:** changing a dropdown never destroys a match.
-   New game commits setup; unfinished games require confirmation.
+5. **Explicit setup application:** mode previews lead to pending opponent,
+   difficulty, and mark choices. One setup view serves startup and the New Game
+   popup. Opening settings preserves the match and its search; Start Game applies
+   the draft after confirmation when needed. Play Again uses active settings.
 6. **Accessible 2D presentation:** coordinates, symbols, status text, a last-move
    border, and keyboard navigation supplement color. Four boards form one vertical
-   column; status lives beside it to preserve vertical space. Board labels sit to
+   column; status lives beside it to preserve vertical space. Classic's mode,
+   goal, opponent, players, and turn form a board-width header directly above
+   its board. Toolbar commands stay available during play, and finished
+   boards remain visible. The result and replay/settings actions form one group:
+   centered beneath Classic's board, or beneath the players in Four Boards' side
+   panel. One shared result view renders both groups. Board labels sit to
    the left of their squares. Resizable cells keep the complete stack visible at
-   the supported minimum window size. Position details use tooltips/accessibility.
+   the supported minimum window size. Turn text and result controls have reserved
+   layout space so showing them never moves or resizes the board. Position
+   details use tooltips/accessibility.
 7. **Player/developer information boundary:** the app calls the mode Four boards,
    gives plain-language instructions and visual examples, and omits geometric
    totals and implementation details. Exact geometry and search behavior remain
    documented here and in `RULES.md`.
 8. **Independent help navigation:** a separate help-mode selection controls the
-   examples. Opening help selects the active mode; browsing it never applies
+   examples. Opening help selects the draft mode from setup or active mode during play; browsing it never applies
    setup changes, resets the match, or starts a new game.
 
 ## Extension points and limits

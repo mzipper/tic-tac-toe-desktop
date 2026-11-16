@@ -8,6 +8,7 @@ The project's own source license is a separate decision for its owner.
 | .NET runtime and libraries | [MIT and runtime notices](https://github.com/dotnet/runtime) |
 | Avalonia and Fluent theme | [MIT](https://github.com/AvaloniaUI/Avalonia/blob/master/licence.md) |
 | Inter font | [SIL Open Font License 1.1](https://github.com/rsms/inter/blob/master/LICENSE.txt) |
+| Lucide 0.468.0 icons (native vector adaptations) | [ISC / Feather MIT](licenses/Lucide.txt); [source](https://github.com/lucide-icons/lucide/tree/0.468.0) |
 | MicroCom.Runtime | [MIT](https://github.com/kekekeks/MicroCom) |
 | Tmds.DBus.Protocol | [MIT](https://github.com/tmds/Tmds.DBus) |
 | SkiaSharp / HarfBuzzSharp | [MIT plus bundled native notices](https://github.com/mono/SkiaSharp) |

@@ -31,13 +31,21 @@ the published build includes its .NET runtime and dependency notices.
 
 ## Play
 
-- Choose a mode, opponent, difficulty, and your mark, then select **New game**.
-- Setup changes apply only to the next new game. An unfinished match asks before
-  resetting. X always starts; choose O to let the computer open.
+- Choose **Classic** or **Four Boards** from the board previews, then choose your
+  opponent and select **Start Game**. Computer games also offer difficulty and
+  your mark. **Back** keeps your choices while you browse modes.
+- During play, **New Game** opens settings without clearing the match. Starting
+  over asks for confirmation only when that match is unfinished. **Keep Playing**
+  returns to it. X always starts; choose O to let the computer open.
+- The turn message identifies the player and mark. Three pulsing dots indicate
+  the computer's turn; Windows' animation preference is respected.
 - Click any empty square. In Four boards mode, you may play on **any** board.
 - The last move has a stronger border. Winning cells have a green background and
   border, and the result is announced in text.
 - **Undo turn** removes one local move, or your last turn and the computer reply.
+- After a win or draw, **Play Again** immediately reuses the active settings;
+  **Change Settings** opens the choices. The result and these actions appear
+  together below Classic's board or beside Four Boards. The final board remains visible.
 - **How to play** includes Rules, Winning examples, and Controls tabs. Both game
   modes are explained. Use **Examples for** inside help to view either mode
   without changing your game or its setup. Help initially selects the active mode.
@@ -48,7 +56,7 @@ the published build includes its .NET runtime and dependency notices.
 | Arrow keys | Move focus within a board |
 | Page Up / Page Down | Focus the same position on the previous / next layer |
 | Enter / Space | Activate the focused control or cell |
-| Ctrl+N / Ctrl+Z | New game / undo turn |
+| Ctrl+N / Ctrl+Z | Open New Game settings / undo turn |
 | F1 / Escape | Open rules / dismiss a dialog |
 
 Easy picks random legal moves. Medium wins/blocks immediately and searches short

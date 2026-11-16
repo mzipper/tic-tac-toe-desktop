@@ -10,10 +10,8 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     private CancellationTokenSource? _turnCancellation;
     private long _revision;
     private bool _disposed;
-    private int _selectedVariant;
-    private int _selectedOpponent = 1;
-    private int _selectedDifficulty = 1;
-    private int _selectedMark;
+    private bool _hasActiveMatch;
+    private bool _showSetup = true;
     private int _selectedHelpVariant;
     private bool _isThinking;
     private bool _showRules;
@@ -26,22 +24,21 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     {
         _computer = computer;
         _thinkingDelay = thinkingDelay;
-        NewGameCommand = new RelayCommand(RequestNewGame);
-        ConfirmNewGameCommand = new RelayCommand(StartNewGame);
-        CancelNewGameCommand = new RelayCommand(() => ShowResetConfirmation = false);
+        Setup = new GameSetupViewModel(RequestStartGame, OpenRules);
+        Setup.SettingsChanged += OnSetupSettingsChanged;
+        NewGameCommand = new RelayCommand(OpenSetup, () => HasActiveMatch && IsMainContentEnabled && !ShowSetup);
+        ConfirmNewGameCommand = new RelayCommand(() => StartNewGame(Setup.Settings), () => ShowResetConfirmation);
+        CancelNewGameCommand = new RelayCommand(CloseSetup, () => HasActiveMatch);
+        PlayAgainCommand = new RelayCommand(() => StartNewGame(_activeSettings), () => IsFinished && IsMainContentEnabled && !ShowSetup);
         UndoCommand = new RelayCommand(Undo, () => CanUndo);
-        OpenRulesCommand = new RelayCommand(() =>
-        {
-            SelectedHelpVariant = IsFourBoards ? 1 : 0;
-            ShowRules = true;
-        });
+        OpenRulesCommand = new RelayCommand(OpenRules);
         CloseRulesCommand = new RelayCommand(() => ShowRules = false);
         RetryComputerCommand = new RelayCommand(QueueComputerTurn, () => CanRetryComputer);
         CreateBoards();
         Refresh();
     }
 
-    public string[] VariantOptions { get; } = ["Classic · 3 × 3", "Four boards · 4 × 4 each"];
+    public GameSetupViewModel Setup { get; }
 
     public string[] HelpVariantOptions { get; } = ["Classic", "Four boards"];
 
@@ -62,12 +59,6 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
     public bool IsFourBoardsHelp => SelectedHelpVariant == 1;
 
-    public string[] OpponentOptions { get; } = ["Two players · same device", "Play the computer"];
-
-    public string[] DifficultyOptions { get; } = ["Easy", "Medium", "Hard"];
-
-    public string[] MarkOptions { get; } = ["X · you go first", "O · computer goes first"];
-
     public ObservableCollection<BoardViewModel> Boards { get; } = [];
 
     public RulesExamplesViewModel RulesExamples { get; } = new();
@@ -82,6 +73,8 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
     public RelayCommand CancelNewGameCommand { get; }
 
+    public RelayCommand PlayAgainCommand { get; }
+
     public RelayCommand UndoCommand { get; }
 
     public RelayCommand OpenRulesCommand { get; }
@@ -90,56 +83,35 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
     public RelayCommand RetryComputerCommand { get; }
 
-    public int SelectedVariant
+    public bool HasActiveMatch
     {
-        get => _selectedVariant;
-        set
+        get => _hasActiveMatch;
+        private set
         {
-            if (SetProperty(ref _selectedVariant, value))
+            if (SetProperty(ref _hasActiveMatch, value))
             {
-                SetupChanged();
+                NotifyScreenChanged();
             }
         }
     }
 
-    public int SelectedOpponent
+    public bool ShowSetup
     {
-        get => _selectedOpponent;
-        set
+        get => _showSetup;
+        private set
         {
-            if (SetProperty(ref _selectedOpponent, value))
+            if (SetProperty(ref _showSetup, value))
             {
-                OnPropertyChanged(nameof(ShowComputerOptions));
-                SetupChanged();
+                NotifyScreenChanged();
             }
         }
     }
 
-    public int SelectedDifficulty
-    {
-        get => _selectedDifficulty;
-        set
-        {
-            if (SetProperty(ref _selectedDifficulty, value))
-            {
-                SetupChanged();
-            }
-        }
-    }
-
-    public int SelectedMark
-    {
-        get => _selectedMark;
-        set
-        {
-            if (SetProperty(ref _selectedMark, value))
-            {
-                SetupChanged();
-            }
-        }
-    }
-
-    public bool ShowComputerOptions => SelectedOpponent == 1;
+    public bool ShowStartup => !HasActiveMatch;
+    public bool ShowSetupDialog => HasActiveMatch && ShowSetup && !ShowRules && !ShowResetConfirmation;
+    public bool IsFinished => HasActiveMatch && State.IsFinished;
+    public bool ShowInstruction => HasActiveMatch && !State.IsFinished && !IsThinking && !_computerFailed;
+    public string HelpReturnLabel => ShowSetup ? Setup.IsChoosingMode ? "Back to Game Modes" : "Back to Settings" : "Back to Game";
 
     public bool IsThinking
     {
@@ -154,7 +126,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         {
             if (SetProperty(ref _showRules, value))
             {
-                OnPropertyChanged(nameof(IsMainContentEnabled));
+                NotifyScreenChanged();
             }
         }
     }
@@ -166,12 +138,12 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         {
             if (SetProperty(ref _showResetConfirmation, value))
             {
-                OnPropertyChanged(nameof(IsMainContentEnabled));
+                NotifyScreenChanged();
             }
         }
     }
 
-    public bool IsMainContentEnabled => !ShowRules && !ShowResetConfirmation;
+    public bool IsMainContentEnabled => !ShowRules && !ShowResetConfirmation && !(HasActiveMatch && ShowSetup);
 
     public string ErrorMessage
     {
@@ -189,38 +161,39 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
     public bool HasMoves => !State.Moves.IsEmpty;
 
-    public bool CanUndo => !State.Moves.IsEmpty &&
+    public bool CanUndo => HasActiveMatch && IsMainContentEnabled && !ShowSetup && !State.Moves.IsEmpty &&
         (!_activeSettings.AgainstComputer || State.Moves.Any(move => move.Player == _activeSettings.HumanMark));
 
     public bool CanRetryComputer => _computerFailed && !IsThinking && !State.IsFinished;
 
-    public bool HasPendingSettings => SelectedSettings != _activeSettings;
-
-    public string SetupHint => HasPendingSettings ? "New settings ready. Start a new game to apply." : "Settings apply when you start a new game. X always starts.";
+    public bool HasPendingSettings => Setup.Settings != _activeSettings;
 
     public bool IsFourBoards => State.Definition.Variant == GameVariant.Cube;
 
-    public string GameTitle => IsFourBoards ? "Four boards" : "Classic";
+    public string GameTitle => IsFourBoards ? "Four Boards · 4×4 each" : "Classic · 3×3";
 
     public string GameDescription => State.Definition.Variant == GameVariant.Classic
-        ? "Get three in a row to win."
-        : "Get four in a row, on one board or across the boards.";
+        ? "Get three in a row."
+        : "Get four in a row.";
 
-    public string MatchLabel => _activeSettings.AgainstComputer ? $"Against the computer · {_activeSettings.Difficulty}" : "Two players";
+    public bool HasComputerOpponent => _activeSettings.AgainstComputer;
+
+    public string OpponentLabel => HasComputerOpponent ? "Computer" : "Another player";
+
+    public string DifficultyLabel => _activeSettings.Difficulty.ToString();
+
+    public string MatchLabel => HasComputerOpponent ? $"{OpponentLabel} · {DifficultyLabel}" : OpponentLabel;
 
     public string StatusTitle => State.Winner != Mark.Empty
-        ? $"{State.Winner} wins!"
+        ? !_activeSettings.AgainstComputer ? $"{State.Winner} wins!" : State.Winner == _activeSettings.HumanMark ? "You won!" : "Computer won."
         : State.IsDraw ? "It's a draw."
-        : IsThinking ? "Computer is thinking…"
+        : IsThinking ? "Computer’s turn"
         : _computerFailed ? "Computer move paused"
-        : _activeSettings.AgainstComputer ? "Your turn" : $"{State.CurrentPlayer}'s turn";
+        : _activeSettings.AgainstComputer ? "Your turn" : $"{State.CurrentPlayer}’s turn";
 
-    public string StatusDescription => State.Winner != Mark.Empty
-        ? "Start a new game to play again."
-        : State.IsDraw ? "No empty squares left. Play again?"
-        : IsThinking ? $"Playing as {State.CurrentPlayer}. You can undo or start a new game."
+    public string StatusDescription => State.IsFinished || IsThinking ? string.Empty
         : _computerFailed ? "Retry the computer move, undo, or start a new game."
-        : $"Place {State.CurrentPlayer} in an empty square{(IsFourBoards ? " on any board" : string.Empty)}.";
+        : $"Choose an empty square{(IsFourBoards ? " on any board" : string.Empty)}.";
 
     public string StatusSymbol => State.Winner != Mark.Empty ? State.Winner.ToString() : State.IsDraw ? "=" : State.CurrentPlayer.ToString();
 
@@ -235,7 +208,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
     public void PlayCell(Cell cell)
     {
-        if (_disposed || ShowRules || ShowResetConfirmation || !IsHumanTurn)
+        if (_disposed || !HasActiveMatch || ShowSetup || ShowRules || ShowResetConfirmation || !IsHumanTurn)
         {
             return;
         }
@@ -276,40 +249,61 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         }
 
         _disposed = true;
+        Setup.SettingsChanged -= OnSetupSettingsChanged;
         CancelComputerTurn();
     }
 
     private bool IsHumanTurn => !State.IsFinished && !IsThinking &&
         (!_activeSettings.AgainstComputer || State.CurrentPlayer == _activeSettings.HumanMark);
 
-    private MatchSettings SelectedSettings => new(
-        SelectedVariant == 0 ? GameVariant.Classic : GameVariant.Cube,
-        SelectedOpponent == 1,
-        (Difficulty)Math.Clamp(SelectedDifficulty, 0, 2),
-        SelectedMark == 0 ? Mark.X : Mark.O);
-
-    private void SetupChanged()
+    private void OnSetupSettingsChanged(object? sender, EventArgs eventArgs)
     {
         OnPropertyChanged(nameof(HasPendingSettings));
-        OnPropertyChanged(nameof(SetupHint));
     }
 
-    private void RequestNewGame()
+    private void OpenSetup()
     {
+        Setup.Load(_activeSettings);
+        ShowSetup = true;
+    }
+
+    private void CloseSetup()
+    {
+        ShowResetConfirmation = false;
+        ShowSetup = false;
+        Refresh();
+    }
+
+    private void OpenRules()
+    {
+        SelectedHelpVariant = ShowSetup ? Setup.SelectedVariant : IsFourBoards ? 1 : 0;
+        ShowRules = true;
+    }
+
+    private void RequestStartGame()
+    {
+        if (_disposed || !ShowSetup || ShowRules || ShowResetConfirmation)
+        {
+            return;
+        }
+
         if (!State.Moves.IsEmpty && !State.IsFinished)
         {
             ShowResetConfirmation = true;
             return;
         }
 
-        StartNewGame();
+        StartNewGame(Setup.Settings);
     }
 
-    private void StartNewGame()
+    private void StartNewGame(MatchSettings settings)
     {
         CancelComputerTurn();
-        _activeSettings = SelectedSettings;
+        _activeSettings = settings;
         State = GameState.Create(_activeSettings.Variant);
+        Setup.Load(settings);
+        HasActiveMatch = true;
+        ShowSetup = false;
         ShowResetConfirmation = false;
         ErrorMessage = string.Empty;
         _computerFailed = false;
@@ -336,7 +330,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
     private void QueueComputerTurn()
     {
-        if (_disposed || IsThinking || !_activeSettings.AgainstComputer || State.IsFinished || State.CurrentPlayer == _activeSettings.HumanMark)
+        if (_disposed || !HasActiveMatch || IsThinking || !_activeSettings.AgainstComputer || State.IsFinished || State.CurrentPlayer == _activeSettings.HumanMark)
         {
             return;
         }
@@ -427,9 +421,10 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         foreach (string property in new[]
         {
             nameof(State), nameof(GameTitle), nameof(GameDescription), nameof(MatchLabel),
+            nameof(HasComputerOpponent), nameof(OpponentLabel), nameof(DifficultyLabel),
             nameof(StatusTitle), nameof(StatusDescription), nameof(StatusSymbol), nameof(IsOTurn),
             nameof(LastMoveLabel), nameof(XPlayerLabel), nameof(OPlayerLabel),
-            nameof(HasMoves), nameof(CanUndo), nameof(CanRetryComputer), nameof(HasPendingSettings), nameof(SetupHint),
+            nameof(HasMoves), nameof(CanUndo), nameof(CanRetryComputer), nameof(HasPendingSettings), nameof(IsFinished), nameof(ShowInstruction),
         })
         {
             OnPropertyChanged(property);
@@ -437,11 +432,24 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
         UndoCommand.NotifyCanExecuteChanged();
         RetryComputerCommand.NotifyCanExecuteChanged();
+        PlayAgainCommand.NotifyCanExecuteChanged();
     }
 
     private string PlayerName(Mark mark) => !_activeSettings.AgainstComputer
         ? $"Player {mark}"
         : mark == _activeSettings.HumanMark ? "You" : "Computer";
 
-    private sealed record MatchSettings(GameVariant Variant, bool AgainstComputer, Difficulty Difficulty, Mark HumanMark);
+    private void NotifyScreenChanged()
+    {
+        foreach (string property in new[] { nameof(ShowStartup), nameof(ShowSetupDialog), nameof(IsMainContentEnabled), nameof(CanUndo), nameof(HelpReturnLabel) })
+        {
+            OnPropertyChanged(property);
+        }
+
+        NewGameCommand.NotifyCanExecuteChanged();
+        UndoCommand.NotifyCanExecuteChanged();
+        PlayAgainCommand.NotifyCanExecuteChanged();
+        ConfirmNewGameCommand.NotifyCanExecuteChanged();
+        CancelNewGameCommand.NotifyCanExecuteChanged();
+    }
 }

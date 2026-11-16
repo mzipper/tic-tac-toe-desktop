@@ -57,14 +57,19 @@ Code uses zero-based `(Layer, Row, Column)` and flattens to
 
 ## Opponents, undo, reset
 
+Opening the app shows mode previews, then pending settings. No match starts until
+Start Game is selected. Back and browsing help preserve those choices.
+
 Local play uses two people at one computer. Against the computer, the human
 chooses X or O. Computer moves use the same legal-move rules as human moves.
 
 Local undo removes one move. Computer undo removes the last human move and any
 reply after it; while thinking, it cancels that reply. A computer opening alone
 cannot be undone, since it would simply be played again. Undo reopens a finished
-match. New game uses the selected setup and asks before clearing an unfinished
-position. Both actions cancel any old search.
+match. New Game opens settings without clearing the current position or canceling
+its computer turn. Start Game asks before clearing an unfinished position; Keep
+Playing returns to that match. Play Again reuses the active match settings, even
+if pending choices differ. Starting a match and undoing both cancel old search.
 
 ## Computer difficulty
 
