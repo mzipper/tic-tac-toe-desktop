@@ -82,6 +82,7 @@ public sealed partial class MainWindow : Window
         bool fourBoards = _viewModel?.IsFourBoards == true;
         GameArea.MaxWidth = fourBoards ? 900 : 600;
         GameArea.ColumnDefinitions = new ColumnDefinitions(fourBoards ? "*,24,320" : "*");
+        BoardComposition.HorizontalAlignment = fourBoards ? HorizontalAlignment.Right : HorizontalAlignment.Center;
         Grid.SetColumn(FourStatusHost, fourBoards ? 2 : 0);
     }
 
