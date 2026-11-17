@@ -87,7 +87,10 @@ the interface permanently busy.
    border, and keyboard navigation supplement color. Four boards form one vertical
    column; status lives beside it to preserve vertical space. Classic's mode,
    goal, opponent, players, and turn form a board-width header directly above
-   its board. Toolbar commands stay available during play, and finished
+   its board. The native title bar identifies the app; the 64px command-only
+   toolbar groups New game and Undo turn on the left and How to play on the right.
+   Mode headings remain with the gameplay information below the toolbar.
+   Toolbar commands stay available during play, and finished
    boards remain visible. The result and replay/settings actions form one group:
    centered beneath Classic's board, or beneath the players in Four Boards' side
    panel. One shared result view renders both groups. Board labels sit to

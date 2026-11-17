@@ -146,6 +146,28 @@
     <Setter Property="Foreground" Value="#264361" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
   </Style>
+  <Style Selector="Button.toolbar TextBlock">
+    <Setter Property="Foreground" Value="#264361" />
+  </Style>
+  <Style Selector="Button.toolbar:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#EEF3FA" />
+    <Setter Property="BorderBrush" Value="#8EA4BF" />
+  </Style>
+  <Style Selector="Button.toolbar:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="#DFE8F5" />
+    <Setter Property="BorderBrush" Value="#6F8CAF" />
+  </Style>
+  <Style Selector="Button.toolbar:disabled /template/ ContentPresenter">
+    <Setter Property="Background" Value="#F5F7FA" />
+    <Setter Property="BorderBrush" Value="#E1E6ED" />
+    <Setter Property="Foreground" Value="#788493" />
+  </Style>
+  <Style Selector="Button.toolbar:disabled TextBlock">
+    <Setter Property="Foreground" Value="#788493" />
+  </Style>
+  <Style Selector="Button.toolbar:disabled Image">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
   <Style Selector="Button.cell">
     <Setter Property="Background" Value="#F1F4F8" />
     <Setter Property="BorderBrush" Value="#E1E7EF" />

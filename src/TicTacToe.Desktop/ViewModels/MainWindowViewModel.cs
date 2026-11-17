@@ -176,6 +176,10 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
     public bool HasComputerOpponent => _activeSettings.AgainstComputer;
 
+    public string UndoToolTip => HasComputerOpponent
+        ? "Undo your last move and the computer’s reply (Ctrl+Z)"
+        : "Undo the last move (Ctrl+Z)";
+
     public string OpponentLabel => HasComputerOpponent ? "Computer" : "Another player";
 
     public string DifficultyLabel => _activeSettings.Difficulty.ToString();
@@ -419,7 +423,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         foreach (string property in new[]
         {
             nameof(State), nameof(GameTitle), nameof(GameDescription), nameof(MatchLabel),
-            nameof(HasComputerOpponent), nameof(OpponentLabel), nameof(DifficultyLabel),
+            nameof(HasComputerOpponent), nameof(UndoToolTip), nameof(OpponentLabel), nameof(DifficultyLabel),
             nameof(StatusTitle), nameof(StatusDescription), nameof(StatusSymbol), nameof(IsOTurn),
             nameof(LastMoveLabel), nameof(XPlayerLabel), nameof(OPlayerLabel),
             nameof(HasMoves), nameof(CanUndo), nameof(CanRetryComputer), nameof(HasPendingSettings), nameof(IsFinished), nameof(ShowInstruction),

@@ -16,10 +16,6 @@
     <GeometryDrawing Brush="Transparent" Geometry="M0,0 H24 V24 H0 Z" />
     <GeometryDrawing Geometry="M22,12 A10,10 0 1 0 2,12 A10,10 0 1 0 22,12 M9.09,9 A3,3 0 0 1 14.92,10 C14.92,12 11.92,13 11.92,13 M12,17 H12.01"><GeometryDrawing.Pen><Pen Brush="#203047" Thickness="2" LineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen></GeometryDrawing>
   </DrawingGroup></DrawingImage.Drawing></DrawingImage>
-  <DrawingImage x:Key="NewGameIcon"><DrawingImage.Drawing><DrawingGroup>
-    <GeometryDrawing Brush="Transparent" Geometry="M0,0 H24 V24 H0 Z" />
-    <GeometryDrawing Geometry="M5,12 H19 M12,5 V19"><GeometryDrawing.Pen><Pen Brush="#203047" Thickness="2" LineCap="Round" /></GeometryDrawing.Pen></GeometryDrawing>
-  </DrawingGroup></DrawingImage.Drawing></DrawingImage>
   <DrawingImage x:Key="ReplayIcon"><DrawingImage.Drawing><DrawingGroup>
     <GeometryDrawing Brush="Transparent" Geometry="M0,0 H24 V24 H0 Z" />
     <GeometryDrawing Geometry="M21,12 A9,9 0 1 1 12,3 C14.52,3 16.93,4 18.74,5.74 L21,8 M21,3 V8 H16"><GeometryDrawing.Pen><Pen Brush="White" Thickness="2" LineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen></GeometryDrawing>

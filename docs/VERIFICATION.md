@@ -89,6 +89,21 @@ flow checks and portable Windows builds are recorded below.
   restrictions prevented the tool hosts from connecting. The final Classic
   diagonal wording was visually checked at default and minimum window sizes.
 
+- Toolbar cleanup, 2026-11-17: Removed the repeated app name below the native
+  title bar. New game (text only) and Undo turn are grouped on the left; outlined
+  How to play remains on the right. The toolbar keeps its 64px height. Scoped
+  hover/pressed styling and a light disabled Undo surface preserve the rest of
+  the app's button styles. Undo's tooltip explains the active local/computer
+  behavior; New game and How to play retain their existing tooltips. Visually
+  inspected the rebuilt Windows app in Classic and Four boards at default and
+  supported minimum sizes, including all four boards remaining visible. Checked
+  hover, keyboard focus, New game/help dialogs, computer Undo, and both opponent
+  tooltip variants. Solution build passed with zero warnings/errors; all 39
+  existing tests, formatting verification, and `git diff --check` passed. Gameplay
+  headings and typography remain unchanged for a separate review. macOS and other
+  DPI/text-scale configurations were not tested. Rebuilt the self-contained
+  Windows executable with `scripts/publish.ps1`, including dependency notices.
+
 ## Earlier baseline checks
 
 These checks predate the updated flow. The self-contained executable has since
