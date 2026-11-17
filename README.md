@@ -46,9 +46,9 @@ the published build includes its .NET runtime and dependency notices.
 - After a win or draw, **Play Again** immediately reuses the active settings;
   **Change Settings** opens the choices. The result and these actions appear
   together below Classic's board or beside Four Boards. The final board remains visible.
-- **How to play** includes Rules, Winning examples, and Controls tabs. Both game
-  modes are explained. Use **Examples for** inside help to view either mode
-  without changing your game or its setup. Help initially selects the active mode.
+- **How to play** has Classic, Four boards, and Gameplay & controls tabs. Help
+  initially opens on the active mode; browsing examples never changes your game
+  or setup.
 
 | Key | Action |
 | --- | --- |

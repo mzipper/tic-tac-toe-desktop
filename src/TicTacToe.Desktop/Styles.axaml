@@ -42,13 +42,64 @@
     <Setter Property="BorderBrush" Value="#7A8DA3" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="2" />
-    <Setter Property="Width" Value="18" />
-    <Setter Property="Height" Value="18" />
     <Setter Property="Margin" Value="1" />
   </Style>
   <Style Selector="Border.rule-square.marked">
     <Setter Property="Background" Value="#1C58B3" />
     <Setter Property="BorderBrush" Value="#164487" />
+  </Style>
+  <Style Selector="Border.rule-square.winning">
+    <Setter Property="Background" Value="#DDF3E7" />
+    <Setter Property="BorderBrush" Value="#16835F" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="TextBlock.rule-mark">
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="TextBlock.rule-mark.winning">
+    <Setter Property="Foreground" Value="#075E42" />
+  </Style>
+  <Style Selector="Border.help-intro">
+    <Setter Property="Background" Value="#F1F5FC" />
+    <Setter Property="BorderBrush" Value="#C5D3E7" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="18" />
+  </Style>
+  <Style Selector="Border.help-example-card">
+    <Setter Property="Background" Value="#F7F9FC" />
+    <Setter Property="BorderBrush" Value="#C4D0DE" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Padding" Value="12" />
+  </Style>
+  <Style Selector="Border.help-dialog-divider, Border.help-example-divider">
+    <Setter Property="Background" Value="#D6DEE8" />
+  </Style>
+  <Style Selector="Border.help-dialog-divider"><Setter Property="Height" Value="1" /></Style>
+  <Style Selector="Border.help-example-divider"><Setter Property="VerticalAlignment" Value="Stretch" /><Setter Property="Margin" Value="0,4" /></Style>
+  <Style Selector="TextBlock.help-definition-term">
+    <Setter Property="Foreground" Value="#203F63" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Border.help-key">
+    <Setter Property="Background" Value="#EDF3FC" />
+    <Setter Property="BorderBrush" Value="#BDCCE0" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.help-key TextBlock">
+    <Setter Property="Foreground" Value="#203F63" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Border.help-difficulty-card">
+    <Setter Property="Background" Value="#F7F9FC" />
+    <Setter Property="BorderBrush" Value="#C4D0DE" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="13" />
   </Style>
   <Style Selector="TextBlock.rules-body">
     <Setter Property="TextWrapping" Value="Wrap" />
@@ -146,6 +197,94 @@
   </Style>
   <Style Selector="RadioButton.choice:focus-visible"><Setter Property="ZIndex" Value="2" /></Style>
   <Style Selector="RadioButton.choice:focus-visible /template/ Border#FocusRing"><Setter Property="IsVisible" Value="True" /></Style>
+  <Style Selector="RadioButton.help-example-choice">
+    <Setter Property="Width" Value="220" /><Setter Property="Height" Value="78" /><Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="12,8" /><Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" /><Setter Property="CornerRadius" Value="5" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid>
+          <Border Name="ChoiceSurface" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+          <Border Name="SelectionBar" Width="3" Background="#2459B0" CornerRadius="2" HorizontalAlignment="Left" Margin="0,8,0,8" IsVisible="False" />
+          <Border Name="FocusRing" IsVisible="False" IsHitTestVisible="False" BorderBrush="#53677C" BorderThickness="2" CornerRadius="{TemplateBinding CornerRadius}" Margin="-3" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="RadioButton.help-example-choice:pointerover"><Setter Property="Background" Value="#F2F6FC" /></Style>
+  <Style Selector="RadioButton.help-example-choice:checked">
+    <Setter Property="Background" Value="#EAF1FD" /><Setter Property="ZIndex" Value="1" />
+  </Style>
+  <Style Selector="RadioButton.help-example-choice:checked /template/ Border#SelectionBar"><Setter Property="IsVisible" Value="True" /></Style>
+  <Style Selector="RadioButton.help-example-choice:focus-visible"><Setter Property="ZIndex" Value="2" /></Style>
+  <Style Selector="RadioButton.help-example-choice:focus-visible /template/ Border#FocusRing"><Setter Property="IsVisible" Value="True" /></Style>
+  <Style Selector="TabControl.help-tabs">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="BorderBrush" Value="#C7D2DF" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="0,7,7,7" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid RowDefinitions="Auto,*">
+          <Border Grid.Row="1" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+            <Panel ClipToBounds="True">
+              <ContentPresenter Name="PART_SelectedContentHost2" Margin="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" IsVisible="False" />
+              <ContentPresenter Name="PART_SelectedContentHost" Margin="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </Panel>
+          </Border>
+          <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"
+                          ZIndex="1" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <!-- Override Fluent's gap so the selected tab overlaps the panel's top border. -->
+  <Style Selector="TabControl.help-tabs[TabStripPlacement=Top] /template/ ItemsPresenter#PART_ItemsPresenter">
+    <Setter Property="Margin" Value="0,0,0,-1" />
+  </Style>
+  <Style Selector="TabControl.help-tabs TabItem.help-tab">
+    <Setter Property="FontSize" Value="17" /><Setter Property="Foreground" Value="#53677C" /><Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Margin" Value="0,0,4,0" /><Setter Property="Padding" Value="14,9" />
+    <Setter Property="Background" Value="#EDF2F8" /><Setter Property="BorderBrush" Value="#C7D2DF" />
+    <Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="8,8,0,0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" /><Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid>
+          <Border Name="TabSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="TabControl.help-tabs TabItem.help-tab:pointerover">
+    <Setter Property="Foreground" Value="#203F63" /><Setter Property="Background" Value="#E3ECF7" /><Setter Property="BorderBrush" Value="#9EAFC3" />
+  </Style>
+  <Style Selector="TabControl.help-tabs TabItem.help-tab:selected">
+    <Setter Property="Foreground" Value="#172F47" /><Setter Property="Background" Value="White" />
+    <Setter Property="BorderBrush" Value="#C7D2DF" /><Setter Property="BorderThickness" Value="1,1,1,0" />
+    <Setter Property="FontWeight" Value="SemiBold" /><Setter Property="ZIndex" Value="1" />
+  </Style>
+  <Style Selector="TabControl.help-tabs TabItem.help-tab:focus-visible">
+    <Setter Property="Foreground" Value="#172F47" /><Setter Property="ZIndex" Value="2" />
+  </Style>
+  <Style Selector="TabControl.help-tabs TabItem.help-tab:selected:pointerover"><Setter Property="Background" Value="White" /></Style>
   <Style Selector="Button.cell.available">
     <Setter Property="Cursor" Value="Hand" />
   </Style>

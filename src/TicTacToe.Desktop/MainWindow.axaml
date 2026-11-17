@@ -8,18 +8,31 @@
         WindowStartupLocation="CenterScreen" KeyDown="OnWindowKeyDown">
   <Window.DataTemplates>
     <DataTemplate DataType="{x:Type vm:RuleBoardViewModel}" x:DataType="vm:RuleBoardViewModel">
-      <Grid ColumnDefinitions="64,Auto" Margin="0,4" HorizontalAlignment="Center">
+      <Grid ColumnDefinitions="64,Auto" Margin="0,3" HorizontalAlignment="Center">
         <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
-        <Border Grid.Column="1" Background="White" BorderBrush="#435C78" BorderThickness="1" CornerRadius="4" Padding="2">
+        <Border Grid.Column="1" Background="White" BorderBrush="#526D8D" BorderThickness="1" CornerRadius="4" Padding="2">
           <ItemsControl ItemsSource="{Binding Squares}">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4" Rows="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           </ItemsControl>
         </Border>
       </Grid>
     </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:RuleExampleViewModel}" x:DataType="vm:RuleExampleViewModel">
+      <Border Classes="help-example-card" Margin="5">
+        <StackPanel Spacing="8" HorizontalAlignment="Center">
+          <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <ItemsControl ItemsSource="{Binding Squares}" HorizontalAlignment="Center">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" Rows="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          </ItemsControl>
+          <TextBlock Text="{Binding Description}" Classes="muted" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="190" />
+        </StackPanel>
+      </Border>
+    </DataTemplate>
     <DataTemplate DataType="{x:Type vm:RuleSquareViewModel}" x:DataType="vm:RuleSquareViewModel">
-      <Border Classes="rule-square" Classes.marked="{Binding IsMarked}">
-        <TextBlock Text="{Binding Symbol}" Foreground="White" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      <Border Classes="rule-square" Classes.marked="{Binding IsMarked}" Classes.winning="{Binding IsWinning}"
+              Width="{Binding CellSize}" Height="{Binding CellSize}">
+        <TextBlock Classes="rule-mark" Classes.winning="{Binding IsWinning}" Text="{Binding Symbol}"
+                   FontSize="{Binding FontSize}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
       </Border>
     </DataTemplate>
   </Window.DataTemplates>
@@ -97,90 +110,121 @@
     </Border>
 
     <Border IsVisible="{Binding ShowRules}" Background="#99152B42" Padding="24">
-      <Border Classes="card" Width="920" MaxHeight="720" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center" KeyboardNavigation.TabNavigation="Cycle">
-        <Grid RowDefinitions="Auto,530,Auto">
-          <Grid ColumnDefinitions="*,Auto,180" Margin="0,0,0,16">
-            <TextBlock Text="How to play" FontSize="25" FontWeight="SemiBold" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="Examples for" Classes="muted" VerticalAlignment="Center" Margin="0,0,12,0" />
-            <ComboBox Grid.Column="2" ItemsSource="{Binding HelpVariantOptions}" SelectedIndex="{Binding SelectedHelpVariant}" AutomationProperties.Name="Help game mode" />
-          </Grid>
-          <TabControl Grid.Row="1">
-            <TabItem Header="Rules">
-              <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Spacing="6" Margin="0,12,14,0">
-                  <TextBlock Text="Taking turns" Classes="rules-heading" Margin="0,0,0,4" />
-                  <TextBlock Text="X goes first. Take turns placing your mark in an empty square. Once a square is taken, it stays taken until you undo or start a new game." Classes="rules-body" />
-                  <TextBlock Text="Classic" Classes="rules-heading" Margin="0,10,0,4" />
-                  <TextBlock Text="Get three in a row on the board: across, down, or diagonally." Classes="rules-body" />
-                  <TextBlock Text="Four boards" Classes="rules-heading" Margin="0,10,0,4" />
-                  <TextBlock Text="All four boards belong to the same game. On your turn, choose an empty square on any board. You do not have to finish or win one board before using another." Classes="rules-body" />
-                  <TextBlock Text="Get four in a straight line. A line can run across, down, or diagonally within one board. It can also pass through all four boards, using matching positions or a diagonal. Imagine the boards stacked in order; see Winning examples for pictures." Classes="rules-body" />
-                  <TextBlock Text="Winning and draws" Classes="rules-heading" Margin="0,10,0,4" />
-                  <TextBlock Text="The first completed line wins immediately. The winning squares are highlighted. If every square is taken and neither player has won, the game is a draw." Classes="rules-body" />
-                  <TextBlock Text="Playing another person or the computer" Classes="rules-heading" Margin="0,10,0,4" />
-                  <TextBlock Text="Two players take turns on the same computer. Against the computer, choose X to go first or O to let it start. Easy is relaxed, Medium is more competitive, and Hard is the strongest. Hard cannot be beaten in Classic; it can still be beaten in Four boards." Classes="rules-body" />
+      <Border Classes="card" Width="920" Height="720" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center" KeyboardNavigation.TabNavigation="Cycle">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+          <TextBlock Text="How to play" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,14" />
+          <Border Grid.Row="1" Classes="help-dialog-divider" Margin="0,0,0,14" />
+          <TabControl Grid.Row="2" Classes="help-tabs" SelectedIndex="{Binding SelectedHelpVariant, Mode=TwoWay}">
+            <TabItem Header="Classic" Classes="help-tab">
+              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="16" Margin="18">
+                  <Border Classes="help-intro">
+                    <StackPanel Spacing="7">
+                      <TextBlock Text="Get three in a row." FontSize="21" FontWeight="SemiBold" />
+                      <TextBlock Text="X starts. Take turns filling an empty square. Complete a row, column, or diagonal to win. If the board fills with no winning line, the game is a draw." Classes="rules-body" />
+                    </StackPanel>
+                  </Border>
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="Ways to win" Classes="rules-heading" Margin="0,4,0,0" />
+                    <TextBlock Text="These examples show winning lines across, down, and diagonally." Classes="muted" />
+                  </StackPanel>
+                  <ItemsControl ItemsSource="{Binding RulesExamples.ClassicExamples}" HorizontalAlignment="Stretch">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  </ItemsControl>
                 </StackPanel>
               </ScrollViewer>
             </TabItem>
-            <TabItem Header="Winning examples">
-              <Grid Margin="0,12,0,0">
-                <StackPanel IsVisible="{Binding IsClassicHelp}" Spacing="18" VerticalAlignment="Center">
-                  <TextBlock Text="Three Xs across the top row win." FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                  <ItemsControl ItemsSource="{Binding RulesExamples.ClassicRow}" HorizontalAlignment="Center">
-                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" Rows="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="vm:RuleSquareViewModel">
-                        <Border Background="White" BorderBrush="#7A8DA3" BorderThickness="1" CornerRadius="5" Width="45" Height="45" Margin="2">
-                          <TextBlock Text="{Binding Symbol}" Foreground="#1C58B3" FontSize="30" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-                  <TextBlock Text="A column or either corner-to-corner diagonal wins too." Classes="rules-body" HorizontalAlignment="Center" />
+            <TabItem Header="Four boards" Classes="help-tab">
+              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="24" Margin="18">
+                  <Border Classes="help-intro">
+                    <StackPanel Spacing="7">
+                      <TextBlock Text="Four boards. One game." FontSize="21" FontWeight="SemiBold" />
+                      <TextBlock Text="X starts. Take turns placing a mark in any empty square on any board; you can switch boards every turn. Get four of your marks in one straight line to win. Your line can stay on one board or connect the four boards. If every square is filled with no line, the game is a draw." Classes="rules-body" />
+                    </StackPanel>
+                  </Border>
+                  <Grid ColumnDefinitions="220,1,*" ColumnSpacing="16" RowDefinitions="Auto,*" RowSpacing="12">
+                      <StackPanel Spacing="3">
+                        <TextBlock Text="Ways to win" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock Text="Select a pattern to see an example." Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Text="Winning line example" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Top" />
+                      <Border Grid.Column="1" Grid.RowSpan="2" Classes="help-example-divider" />
+                    <StackPanel Grid.Row="1" Spacing="4" HorizontalAlignment="Stretch">
+                      <RadioButton Classes="help-example-choice" GroupName="help-examples" IsChecked="{Binding RulesExamples.IsOneBoardExample, Mode=TwoWay}">
+                        <StackPanel Spacing="4">
+                          <TextBlock Text="On one board" FontWeight="SemiBold" />
+                          <TextBlock Text="A row on one board." Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </RadioButton>
+                      <RadioButton Classes="help-example-choice" GroupName="help-examples" IsChecked="{Binding RulesExamples.IsSameSquareExample, Mode=TwoWay}">
+                        <StackPanel Spacing="4">
+                          <TextBlock Text="Same square" FontWeight="SemiBold" />
+                          <TextBlock Text="Same square on each board." Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </RadioButton>
+                      <RadioButton Classes="help-example-choice" GroupName="help-examples" IsChecked="{Binding RulesExamples.IsDiagonalExample, Mode=TwoWay}">
+                        <StackPanel Spacing="4">
+                          <TextBlock Text="Diagonal" FontWeight="SemiBold" />
+                          <TextBlock Text="Move down one row each board." Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </RadioButton>
+                      <RadioButton Classes="help-example-choice" GroupName="help-examples" IsChecked="{Binding RulesExamples.IsSpaceDiagonalExample, Mode=TwoWay}">
+                        <StackPanel Spacing="4">
+                          <TextBlock Text="Space diagonal" FontWeight="SemiBold" />
+                          <TextBlock Text="Move down and right each board." Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </RadioButton>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="2" Spacing="8" HorizontalAlignment="Stretch">
+                      <TextBlock Text="{Binding RulesExamples.CurrentExample.Title}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                      <TextBlock Text="{Binding RulesExamples.CurrentExample.Description}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
+                      <ItemsControl ItemsSource="{Binding RulesExamples.CurrentExample.Boards}" HorizontalAlignment="Center" />
+                      <TextBlock Text="The green outline and X marks show the winning line." Classes="muted" FontSize="12" HorizontalAlignment="Center" />
+                    </StackPanel>
+                  </Grid>
                 </StackPanel>
-                <Grid IsVisible="{Binding IsFourBoardsHelp}" ColumnDefinitions="*,14,*,14,*">
-                  <Border Background="White" BorderBrush="#526D8D" BorderThickness="2" CornerRadius="10" Padding="12">
-                    <StackPanel Spacing="8">
-                      <TextBlock Text="1. On one board" FontSize="16" FontWeight="SemiBold" />
-                      <TextBlock Text="Four in a row on one board wins. The others can be empty." FontSize="13" TextWrapping="Wrap" LineHeight="19" MinHeight="38" />
-                      <ItemsControl ItemsSource="{Binding RulesExamples.OnOneBoard}" />
-                    </StackPanel>
-                  </Border>
-                  <Border Grid.Column="2" Background="White" BorderBrush="#526D8D" BorderThickness="2" CornerRadius="10" Padding="12">
-                    <StackPanel Spacing="8">
-                      <TextBlock Text="2. Matching positions" FontSize="16" FontWeight="SemiBold" />
-                      <TextBlock Text="Four Xs in the same square on each board form a winning line." FontSize="13" TextWrapping="Wrap" LineHeight="19" MinHeight="38" />
-                      <ItemsControl ItemsSource="{Binding RulesExamples.MatchingSquares}" />
-                    </StackPanel>
-                  </Border>
-                  <Border Grid.Column="4" Background="White" BorderBrush="#526D8D" BorderThickness="2" CornerRadius="10" Padding="12">
-                    <StackPanel Spacing="8">
-                      <TextBlock Text="3. A diagonal across boards" FontSize="16" FontWeight="SemiBold" />
-                      <TextBlock Text="Each X moves one square down and right on the next board." FontSize="13" TextWrapping="Wrap" LineHeight="19" MinHeight="38" />
-                      <ItemsControl ItemsSource="{Binding RulesExamples.Diagonal}" />
-                    </StackPanel>
-                  </Border>
-                </Grid>
-              </Grid>
+              </ScrollViewer>
             </TabItem>
-            <TabItem Header="Controls">
-              <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Spacing="7" Margin="0,12,14,0">
-                  <TextBlock Text="New game and settings" Classes="rules-heading" Margin="0,0,0,4" />
-                  <TextBlock Text="Choose a game mode, then your opponent and other settings, and select Start Game. During a match, New Game opens your settings. Your current game stays intact until you confirm starting over." Classes="rules-body" />
-                  <TextBlock Text="Undo turn" Classes="rules-heading" Margin="0,10,0,4" />
-                  <TextBlock Text="With two players, Undo turn takes back one move. Against the computer, it takes back your most recent move and the computer's reply. You can also undo during the computer’s turn, or after the game ends." Classes="rules-body" />
-                  <TextBlock Text="The computer's opening move alone cannot be undone. If you want to start instead, choose X and start a new game." Classes="rules-body" />
-                  <TextBlock Text="Reading the board" Classes="rules-heading" Margin="0,10,0,4" />
-                  <TextBlock Text="X is blue and O is orange. A stronger border marks the last move; green squares show a winning line. The turn message tells you whose turn it is and announces the result." Classes="rules-body" />
-                  <TextBlock Text="Keyboard" Classes="rules-heading" Margin="0,10,0,4" />
-                  <TextBlock Text="Tab / Shift+Tab: move between controls. Arrow keys: move around a board. Enter / Space: play in the focused square. Page Up / Page Down: move to the same square on another board." Classes="rules-body" />
-                  <TextBlock Text="Ctrl+N: new game. Ctrl+Z: undo turn. F1: open help. Escape: close help or cancel starting over." Classes="rules-body" />
+            <TabItem Header="Gameplay &amp; controls" Classes="help-tab">
+              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="14" Margin="18">
+                  <TextBlock Text="Choose how to play" Classes="rules-heading" Margin="0,0,0,2" />
+                  <TextBlock Text="Play with another person at the same computer, or choose the computer in New Game settings." Classes="rules-body" />
+                  <TextBlock Text="Mouse and keyboard" Classes="rules-heading" />
+                  <Grid ColumnDefinitions="190,*" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
+                    <TextBlock Classes="help-definition-term" Text="Mouse" VerticalAlignment="Center" /><TextBlock Grid.Column="1" Text="Click an empty square to place your mark." TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Border Grid.Row="1" Classes="help-key"><TextBlock Text="Tab / Shift+Tab" /></Border><TextBlock Grid.Row="1" Grid.Column="1" Text="Move focus between controls and squares." VerticalAlignment="Center" />
+                    <Border Grid.Row="2" Classes="help-key"><TextBlock Text="Arrow keys" /></Border><TextBlock Grid.Row="2" Grid.Column="1" Text="Move focus around a board." VerticalAlignment="Center" />
+                    <Border Grid.Row="3" Classes="help-key"><TextBlock Text="Enter / Space" /></Border><TextBlock Grid.Row="3" Grid.Column="1" Text="Play in the focused square." VerticalAlignment="Center" />
+                    <Border Grid.Row="4" Classes="help-key"><TextBlock Text="Page Up / Page Down" /></Border><TextBlock Grid.Row="4" Grid.Column="1" Text="Move to the same position on the previous or next board." TextWrapping="Wrap" VerticalAlignment="Center" />
+                  </Grid>
+
+                  <TextBlock Text="Computer difficulty" Classes="rules-heading" />
+                  <TextBlock Text="X always starts. Choose X to open, or choose O and let the computer make the first move." Classes="rules-body" />
+                  <Grid ColumnDefinitions="104,*" ColumnSpacing="14" RowDefinitions="Auto,Auto,Auto" RowSpacing="12" Margin="0,2,0,2">
+                    <TextBlock Classes="help-definition-term" Text="Easy" VerticalAlignment="Center" /><TextBlock Grid.Column="1" Text="Picks a random empty square." Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="1" Classes="help-definition-term" Text="Medium" VerticalAlignment="Center" /><TextBlock Grid.Row="1" Grid.Column="1" Text="Takes a win, blocks an immediate threat, and looks a short way ahead." Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="2" Classes="help-definition-term" Text="Hard" VerticalAlignment="Center" /><TextBlock Grid.Row="2" Grid.Column="1" Text="Cannot be beaten in Classic. In Four boards, it is the strongest opponent, but it can still be beaten." Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" />
+                  </Grid>
+
+                  <TextBlock Text="Manage a game" Classes="rules-heading" />
+                  <Grid ColumnDefinitions="190,*" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
+                    <Border Classes="help-key"><TextBlock Text="Ctrl+N" /></Border><TextBlock Grid.Column="1" Text="Open New Game settings. Your current match stays until you confirm starting over." TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Border Grid.Row="1" Classes="help-key"><TextBlock Text="Ctrl+Z" /></Border><TextBlock Grid.Row="1" Grid.Column="1" Text="In two-player games, undo one move. Against the computer, undo your last move and its reply, if it has played one." TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="2" Classes="help-definition-term" Text="After a result" VerticalAlignment="Center" /><TextBlock Grid.Row="2" Grid.Column="1" Text="Play Again reuses the same settings. Change Settings opens a new setup." TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Border Grid.Row="3" Classes="help-key"><TextBlock Text="F1" /></Border><TextBlock Grid.Row="3" Grid.Column="1" Text="Open How to play." VerticalAlignment="Center" />
+                    <Border Grid.Row="4" Classes="help-key"><TextBlock Text="Escape" /></Border><TextBlock Grid.Row="4" Grid.Column="1" Text="Close this guide or cancel a start-over prompt." TextWrapping="Wrap" VerticalAlignment="Center" />
+                  </Grid>
+                  <TextBlock Text="You can undo during the computer's turn or after a game ends. The computer's opening move alone cannot be undone; choose X if you want to start." Classes="rules-body" />
+
+                  <TextBlock Text="Read the board" Classes="rules-heading" />
+                  <TextBlock Text="X is blue and O is orange. A stronger border marks the latest move. A green outline marks every square in a winning line, and the result is announced in text. Pulsing dots show when the computer is thinking." Classes="rules-body" />
                 </StackPanel>
               </ScrollViewer>
             </TabItem>
           </TabControl>
-          <Button Grid.Row="2" Name="CloseRulesButton" Content="{Binding HelpReturnLabel}" Classes="primary" Command="{Binding CloseRulesCommand}" HorizontalAlignment="Right" Margin="0,16,0,0" />
+          <Button Grid.Row="3" Name="CloseRulesButton" Content="{Binding HelpReturnLabel}" Classes="primary" Command="{Binding CloseRulesCommand}" HorizontalAlignment="Right" Margin="0,24,0,0" />
         </Grid>
       </Border>
     </Border>

@@ -40,8 +40,6 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
     public GameSetupViewModel Setup { get; }
 
-    public string[] HelpVariantOptions { get; } = ["Classic", "Four boards"];
-
     public int SelectedHelpVariant
     {
         get => _selectedHelpVariant;

@@ -27,7 +27,7 @@ replacing a UI would still require rebuilding that UI.
 | `Views/BusyIndicator` | Three-dot activity animation and Windows reduced-animation preference |
 | `Views/MatchStatusView`, `Views/MatchResultView` | Shared match information and result/action groups |
 | `BoardViewModel`, `CellViewModel` | Display-ready cell state and accessible labels |
-| `RulesExamplesViewModel` | Non-interactive examples for player-facing help |
+| `RulesExamplesViewModel` | Player-facing winning-line diagrams and example selection |
 | `MainWindow.axaml` / `Styles.axaml` | Layout, dialogs, visual hierarchy, focus styling |
 | `MainWindow.axaml.cs` | View-only sizing, keyboard routing, modal focus restoration |
 | `App.axaml.cs` | Composition root and application lifetime |

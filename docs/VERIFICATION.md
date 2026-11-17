@@ -1,8 +1,8 @@
 # Verification record
 
 Verified on Windows x64 with .NET SDK 10.0.404 and Avalonia 12.1.6.
-Full automated and flow checks: 2026-11-15. Latest Classic layout and development /
-portable Windows builds: 2026-11-16.
+Latest automated checks and help/development build: 2026-11-17. Earlier gameplay
+flow checks and portable Windows builds are recorded below.
 
 ## Automated
 
@@ -50,9 +50,44 @@ portable Windows builds: 2026-11-16.
 - New Game opens settings over the preserved board. Starting an unfinished game
   opens confirmation with Keep Playing focused and enabled. Keep Playing returns
   to the same position and restores board focus.
-- F1 opens help for the active mode. Page Down moves focus between boards. The
-  Four Boards winning examples still show all four boards in each panel at the
-  minimum size; help redesign and changes to undo were deferred.
+- F1 opens help for the active mode. Page Down moves focus between boards.
+- Help redesign, 2026-11-16: How to play presents Classic, Four boards, and
+  Gameplay & controls as top-level tabs. Classic rules sit above row, column,
+  and diagonal diagrams, without a redundant subtitle. Four boards explains that
+  any board is playable and offers four equal-sized, clearly labeled example
+  choices beside the selected board stack; the selected choice has a pale-blue
+  fill and blue edge, and selecting it updates the preview. A slim divider
+  separates the choices from the preview without enclosing it in a dark panel.
+  Each example contains all four boards, with the other boards empty for the
+  within-board win. Winning marks use the game’s green outline and X marks.
+  Gameplay & controls explains mouse and keyboard input, undo/reset/replay, board
+  feedback, and computer difficulty in spaced label-and-definition rows. Keycap
+  styling is limited to keyboard keys; mouse, difficulty, and post-game labels
+  remain plain text. The 920×720 dialog remains the same size across tabs. The
+  three tabs have distinct tab-shaped surfaces, with separate selected and hover
+  states. A single light outline encloses the middle; the selected white tab joins
+  the panel with no gap or border beneath it. All tabs use the same inner content
+  spacing. The panel's bottom edge separates the footer, with room above the
+  return button and no duplicate divider. Inspected all three tabs in the rebuilt
+  Windows app at default and minimum window sizes, including hover, arrow-key tab
+  navigation, a single keyboard focus outline, scrolling, and example selection.
+  The title, tabs, panel outline, and return button stay visible while content
+  scrolls. The active match and pending settings remain isolated by the
+  existing help-selection view-model state; tests were not run for this
+  presentation change.
+- Help wording and spacing, 2026-11-17: Both modes label their examples "Ways
+  to win." Classic introduces the diagrams with "These examples show winning
+  lines across, down, and diagonally." Its diagonal caption reads "Three Xs along
+  a diagonal." Four boards uses "Select a pattern to see an example" and labels
+  the diagram "Winning line example." Its section
+  retains the 24px gap above it. Rebuilt with zero warnings/errors and visually
+  inspected both tabs in the running Windows app at default and minimum window
+  sizes.
+- Pre-commit checks, 2026-11-17: solution build passed with zero warnings/errors;
+  all 39 tests passed; formatting verification and `git diff --check` passed.
+  Tests and formatting were rerun outside the sandbox after its local socket/pipe
+  restrictions prevented the tool hosts from connecting. The final Classic
+  diagonal wording was visually checked at default and minimum window sizes.
 
 ## Earlier baseline checks
 
