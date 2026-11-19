@@ -79,9 +79,11 @@ the interface permanently busy.
    catalog, rather than relying only on the generator to define its own oracle.
 4. **64-bit computer search:** the cube fits in a `ulong`; each winning line is
    a bitmask. Alpha-beta and tactical ordering keep search bounded and responsive.
-5. **Explicit setup application:** mode previews lead to pending opponent,
-   difficulty, and mark choices. One setup view serves startup and the New Game
-   popup. Opening settings preserves the match and its search; Start Game applies
+5. **Explicit setup application:** startup and New game both begin with mode
+   previews, followed by pending opponent, difficulty, and mark choices. One setup
+   view serves both, with a persistent New game title and a page heading. New game
+   preloads the active choices but returns navigation to mode selection. Opening
+   setup preserves the match and its search; Start Game applies
    the draft after confirmation when needed. Play Again uses active settings.
 6. **Accessible 2D presentation:** coordinates, symbols, status text, a last-move
    border, and keyboard navigation supplement color. Both modes use a centered

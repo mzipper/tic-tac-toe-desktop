@@ -34,7 +34,8 @@ the published build includes its .NET runtime and dependency notices.
 - Choose **Classic** or **Four Boards** from the board previews, then choose your
   opponent and select **Start Game**. Computer games also offer difficulty and
   your mark. **Back** keeps your choices while you browse modes.
-- During play, **New Game** opens settings without clearing the match. Starting
+- Startup and **New game** share a titled setup flow: choose a game mode first,
+  then choose game settings. During play, this preserves the current match. Starting
   over asks for confirmation only when that match is unfinished. **Keep Playing**
   returns to it. X always starts; choose O to let the computer open.
 - The turn message identifies the player and mark. Three pulsing dots indicate

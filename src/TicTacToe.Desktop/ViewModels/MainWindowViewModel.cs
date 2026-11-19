@@ -266,6 +266,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     private void OpenSetup()
     {
         Setup.Load(_activeSettings);
+        Setup.ShowModeSelection();
         ShowSetup = true;
     }
 

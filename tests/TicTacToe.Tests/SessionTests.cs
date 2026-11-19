@@ -96,6 +96,7 @@ public sealed class SessionTests
         viewModel.PlayCell(new Cell(0, 1, 1));
         Task turn = viewModel.PendingComputerMove;
         viewModel.NewGameCommand.Execute(null);
+        Assert.True(viewModel.Setup.IsChoosingMode);
         viewModel.Setup.ChooseFourBoardsCommand.Execute(null);
         viewModel.PlayCell(new Cell(0, 2, 2));
         Assert.Single(viewModel.State.Moves);
@@ -107,6 +108,42 @@ public sealed class SessionTests
         viewModel.CancelNewGameCommand.Execute(null);
         Assert.False(viewModel.ShowSetup);
         Assert.Equal(2, viewModel.State.Moves.Length);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public async Task NewGameStartsAtModeSelectionAndKeepsTheActiveMatchAndChoices(int variant)
+    {
+        using var viewModel = new MainWindowViewModel(new FirstLegalOpponent(), TimeSpan.Zero);
+        viewModel.Setup.SelectedVariant = variant;
+        viewModel.Setup.IsHard = true;
+        viewModel.Setup.StartGameCommand.Execute(null);
+        viewModel.PlayCell(new Cell(0, 1, 1));
+        await viewModel.PendingComputerMove;
+        GameState activeMatch = viewModel.State;
+
+        viewModel.NewGameCommand.Execute(null);
+        Assert.True(viewModel.ShowSetupDialog);
+        Assert.True(viewModel.Setup.IsChoosingMode);
+        Assert.Equal(variant, viewModel.Setup.SelectedVariant);
+        Assert.True(viewModel.Setup.IsComputer);
+        Assert.True(viewModel.Setup.IsHard);
+        Assert.True(viewModel.Setup.IsX);
+        Assert.Same(activeMatch, viewModel.State);
+
+        if (variant == 0) { viewModel.Setup.ChooseFourBoardsCommand.Execute(null); }
+        else { viewModel.Setup.ChooseClassicCommand.Execute(null); }
+        Assert.True(viewModel.Setup.IsChoosingSettings);
+        Assert.Same(activeMatch, viewModel.State);
+        viewModel.CancelNewGameCommand.Execute(null);
+        Assert.False(viewModel.ShowSetup);
+        Assert.Same(activeMatch, viewModel.State);
+
+        viewModel.NewGameCommand.Execute(null);
+        Assert.True(viewModel.Setup.IsChoosingMode);
+        Assert.Equal(variant, viewModel.Setup.SelectedVariant);
+        Assert.True(viewModel.Setup.IsHard);
     }
 
     [Fact]

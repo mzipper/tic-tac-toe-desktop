@@ -14,7 +14,7 @@ public sealed class GameSetupViewModel : ObservableObject
     {
         ChooseClassicCommand = new RelayCommand(() => ChooseMode(0));
         ChooseFourBoardsCommand = new RelayCommand(() => ChooseMode(1));
-        BackCommand = new RelayCommand(() => IsChoosingMode = true);
+        BackCommand = new RelayCommand(ShowModeSelection);
         StartGameCommand = new RelayCommand(startGame);
         OpenHelpCommand = new RelayCommand(openHelp);
     }
@@ -158,6 +158,8 @@ public sealed class GameSetupViewModel : ObservableObject
     }
 
     internal void ShowSettings() => IsChoosingMode = false;
+
+    internal void ShowModeSelection() => IsChoosingMode = true;
 
     private void ChooseMode(int variant)
     {

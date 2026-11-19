@@ -57,8 +57,10 @@ Code uses zero-based `(Layer, Row, Column)` and flattens to
 
 ## Opponents, undo, reset
 
-Opening the app shows mode previews, then pending settings. No match starts until
-Start Game is selected. Back and browsing help preserve those choices.
+Opening the app and selecting New game both show mode previews first, then pending
+settings under the New game title. The current match's choices are preloaded when
+New game opens. No match starts until Start Game is selected. Back and browsing
+help preserve pending choices, and canceling setup preserves the active match.
 
 Local play uses two people at one computer. Against the computer, the human
 chooses X or O. Computer moves use the same legal-move rules as human moves.

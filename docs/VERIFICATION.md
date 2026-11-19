@@ -123,6 +123,24 @@ flow checks and portable Windows builds are recorded below.
   using `scripts/publish.ps1`. macOS and other DPI/text-scale configurations remain
   untested.
 
+- Setup titles and navigation, 2026-11-18: Startup and the New game popup now
+  share a persistent New game title, with Choose a game mode and Game settings
+  page headings. The selected mode is shown as a labeled setting. New game
+  preloads the active choices and always opens mode selection; browsing, help,
+  and canceling leave the active match intact. Added regressions for both active
+  modes and checked that opening setup still permits a pending computer reply.
+  Debug build passed with zero warnings/errors; all 41 tests, formatting, and
+  `git diff --check` passed. Inspected startup mode selection and settings at
+  default and minimum Windows sizes, and both popup pages at minimum size,
+  including Four boards settings, help return, and Escape cancellation. All
+  titles and setup actions fit without scrolling. Rebuilt the portable Release
+  app with dependency notices. macOS and other DPI/text scales remain untested.
+
+- Selected mode emphasis, 2026-11-18: Retained the 16px Mode: label and enlarged
+  the selected mode to 22px semibold. Rebuilt Debug and portable Release, and
+  visually checked the longer Four boards mode row and surrounding settings at
+  the normal Windows window size. `git diff --check` passed.
+
 ## Earlier baseline checks
 
 These checks predate the updated flow. The self-contained executable has since
