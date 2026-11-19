@@ -1,13 +1,13 @@
 # Verification record
 
 Verified on Windows x64 with .NET SDK 10.0.404 and Avalonia 12.1.6.
-Latest automated checks and help/development build: 2026-11-17. Earlier gameplay
+Latest automated checks and setup/development build: 2026-11-18. Earlier gameplay
 flow checks and portable Windows builds are recorded below.
 
 ## Automated
 
 - Build: zero warnings and errors with nullable analysis and warnings as errors.
-- 39 tests: all pass. Includes all 8 / 76 winning lines, an independently
+- 45 tests: all pass. Includes all 8 / 76 winning lines, an independently
   enumerated geometric oracle, invalid moves, immutable state, both draw cases,
   simultaneous wins, undo, and tactical cross-layer computer moves.
 - Classic Hard: exhaustively explore every human reply as X and as O; no losses.
@@ -140,6 +140,46 @@ flow checks and portable Windows builds are recorded below.
   the selected mode to 22px semibold. Rebuilt Debug and portable Release, and
   visually checked the longer Four boards mode row and surrounding settings at
   the normal Windows window size. `git diff --check` passed.
+
+- Upfront New game confirmation, 2026-11-18: New game now asks before entering
+  setup for an unfinished match with moves. Continue opens mode selection;
+  Start Game applies the draft directly. Removed the pending-settings summary
+  from confirmation. Keep Playing and Escape preserve the match and restore
+  focus. Debug build passed with zero warnings/errors; all 44 tests passed,
+  including cancellation, in-flight replies during confirmation/setup, both
+  active modes, empty/finished matches, and direct commit after setup. Tests and
+  formatting ran outside the sandbox for the documented local host connection
+  restriction. Inspected the running Windows app at its default size: upfront
+  prompt, safe initial focus, Ctrl+N, Escape, Continue-to-mode focus, and direct
+  Start Game clearing the board without another prompt. Minimum-size native
+  resizing could not be verified through the available automation in this pass;
+  macOS remains untested. Built a separate self-contained Release copy with
+  notices at `.artifacts/confirm-first` to preserve the previously running app.
+  Subsequently rebuilt the usual `.artifacts/win-x64` production folder with
+  `scripts/publish.ps1`; publishing and notices completed successfully, and its
+  desktop assembly matches the current Release build by SHA-256.
+  The local browser prototype compares all three confirmation patterns, one/two
+  setup pages, current/refined layouts, and optional opponent icons. Inspected
+  its actual browser layout and exercised mode/settings selection, direct start,
+  late confirmation, inline warning, empty/finished scenarios, and independent
+  help returning to the unchanged draft. JavaScript syntax and diff checks pass.
+
+- Confirmed setup navigation, 2026-11-18: Changed the upfront action to Start
+  new game, removed separate Cancel buttons from the browser prototype, and
+  disabled dismissal after confirming replacement. Confirmed setup hides its
+  close button; Escape returns from settings to modes and stays on the mode
+  page. Help still closes back to setup. The backing match remains isolated
+  until Start Game replaces it. Debug build, all 45 tests, formatting, browser
+  JavaScript syntax, and diff checks passed. Browser interactions verified Escape
+  at both setup pages without resuming play. Native visual verification was
+  interrupted by the user's physical Escape key; no native visual validation
+  of this last behavior is claimed. Future desktop control requires the user's
+  approval after explaining the planned actions. Rebuilt the usual
+  `.artifacts/win-x64` self-contained Release output with notices and verified
+  its desktop assembly against the latest Release build by SHA-256. Kept the
+  running game open: loaded old EXE/DLL files were renamed and retained under
+  `.artifacts/running-build-backup` while the new files were published. No
+  desktop automation or game restart was performed during that rebuild.
 
 ## Earlier baseline checks
 

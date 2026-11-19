@@ -83,8 +83,15 @@ the interface permanently busy.
    previews, followed by pending opponent, difficulty, and mark choices. One setup
    view serves both, with a persistent New game title and a page heading. New game
    preloads the active choices but returns navigation to mode selection. Opening
-   setup preserves the match and its search; Start Game applies
-   the draft after confirmation when needed. Play Again uses active settings.
+   setup preserves the match and its search. For an unfinished match with moves,
+   New game asks before entering setup; Start new game opens the mode page and Keep
+   Playing dismisses the prompt. Start Game applies the draft immediately with
+   no second confirmation. Once confirmed, a setup flag disables dismissal and
+   hides its close button. Escape navigates to mode selection without resuming
+   the old match; help returns to setup. Starting resets the flag. Empty/finished
+   matches skip the prompt and still permit dismissal. Modal focus returns to
+   the original control when the upfront prompt or unconfirmed setup is dismissed.
+   Play Again uses active settings.
 6. **Accessible 2D presentation:** coordinates, symbols, status text, a last-move
    border, and keyboard navigation supplement color. Both modes use a centered
    playing surface, with mode/settings on the left and players/turn on the right.

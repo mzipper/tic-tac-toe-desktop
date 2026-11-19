@@ -35,9 +35,11 @@ the published build includes its .NET runtime and dependency notices.
   opponent and select **Start Game**. Computer games also offer difficulty and
   your mark. **Back** keeps your choices while you browse modes.
 - Startup and **New game** share a titled setup flow: choose a game mode first,
-  then choose game settings. During play, this preserves the current match. Starting
-  over asks for confirmation only when that match is unfinished. **Keep Playing**
-  returns to it. X always starts; choose O to let the computer open.
+  then choose game settings. During an unfinished match, **New game** first asks
+  whether to **Start new game** or **Keep Playing**. After confirming, setup
+  cannot return to the old match: Escape goes back from settings to modes and
+  stays on the mode page. **Start Game** starts immediately, without another
+  confirmation. X always starts; choose O to let the computer open.
 - The turn message identifies the player and mark. Three pulsing dots indicate
   the computer's turn; Windows' animation preference is respected.
 - Both modes center the boards, with the mode and match settings on the left and
@@ -60,7 +62,7 @@ the published build includes its .NET runtime and dependency notices.
 | Page Up / Page Down | Focus the same position on the previous / next layer |
 | Enter / Space | Activate the focused control or cell |
 | Ctrl+N / Ctrl+Z | Open New Game settings / undo turn |
-| F1 / Escape | Open rules / dismiss a dialog |
+| F1 / Escape | Open help / close help or the confirmation; navigate back within confirmed setup |
 
 Easy picks random legal moves. Medium wins/blocks immediately and searches short
 tactics. Hard is unbeatable in classic mode. Four-layer Hard uses a bounded
@@ -93,6 +95,7 @@ package is installed. See [development guidance](CONTRIBUTING.md).
 | `docs/ARCHITECTURE.md` | Boundaries, SOLID, async safety, and design decisions |
 | `docs/VERIFICATION.md` | Actual checks and remaining validation limits |
 | `AGENTS.md` | Short entry point and invariants for AI contributors |
+| `design-preview/index.html` | Local comparison of proposed new-game flows and layouts |
 
 ## Current scope
 

@@ -104,7 +104,7 @@
 
     <Border IsVisible="{Binding ShowSetupDialog}" Background="#99152B42" Padding="24">
       <Border Classes="card" Width="640" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center" KeyboardNavigation.TabNavigation="Cycle">
-        <views:GameSetupView Name="DialogSetup" DataContext="{Binding Setup}" CanClose="True" CloseCommand="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CancelNewGameCommand}" />
+        <views:GameSetupView Name="DialogSetup" DataContext="{Binding Setup}" CanClose="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CanDismissSetup}" CloseCommand="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CancelNewGameCommand}" />
       </Border>
     </Border>
 
@@ -231,12 +231,11 @@
     <Border IsVisible="{Binding ShowResetConfirmation}" Background="#99152B42" Padding="24">
       <Border Classes="card" Width="520" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center" KeyboardNavigation.TabNavigation="Cycle">
         <StackPanel Spacing="16">
-          <TextBlock Text="Start a New Game?" Classes="page-title" />
-          <TextBlock Text="This will end your current game." Classes="rules-body" />
-          <TextBlock Text="{Binding Setup.Summary}" Classes="muted" TextWrapping="Wrap" />
+          <TextBlock Text="Start a new game?" Classes="page-title" />
+          <TextBlock Text="Starting the new game will replace your current game." Classes="rules-body" TextWrapping="Wrap" />
           <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,0">
             <Button Name="KeepPlayingButton" Content="Keep Playing" Width="160" Classes="secondary" Command="{Binding CancelNewGameCommand}" HorizontalAlignment="Left" />
-            <Button Grid.Column="1" Content="Start New Game" Width="160" Classes="primary" Command="{Binding ConfirmNewGameCommand}" />
+            <Button Grid.Column="1" Content="Start new game" Width="160" Classes="primary" Command="{Binding ContinueNewGameCommand}" />
           </Grid>
         </StackPanel>
       </Border>

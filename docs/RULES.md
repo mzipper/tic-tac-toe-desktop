@@ -57,10 +57,17 @@ Code uses zero-based `(Layer, Row, Column)` and flattens to
 
 ## Opponents, undo, reset
 
-Opening the app and selecting New game both show mode previews first, then pending
-settings under the New game title. The current match's choices are preloaded when
-New game opens. No match starts until Start Game is selected. Back and browsing
-help preserve pending choices, and canceling setup preserves the active match.
+Opening the app shows mode previews, then pending settings under the New game
+title. During an unfinished match with moves, New game first offers Start new
+game or Keep Playing. Start new game opens mode previews with the active
+choices preloaded; it does not end the match. Empty and finished matches skip
+confirmation. No match starts until Start Game is selected, which starts it
+immediately without another prompt. Back and browsing help preserve pending
+choices. Keep Playing or Escape dismisses the upfront confirmation and returns
+to the match. After Start new game is confirmed, setup has no close or Cancel
+button and cannot return to that match. Escape goes from settings to mode
+selection; at mode selection it does nothing. Help closes back to the setup page
+it came from. Setup opened from an empty/finished match still supports dismissal.
 
 Local play uses two people at one computer. Against the computer, the human
 chooses X or O. Computer moves use the same legal-move rules as human moves.
@@ -68,10 +75,10 @@ chooses X or O. Computer moves use the same legal-move rules as human moves.
 Local undo removes one move. Computer undo removes the last human move and any
 reply after it; while thinking, it cancels that reply. A computer opening alone
 cannot be undone, since it would simply be played again. Undo reopens a finished
-match. New Game opens settings without clearing the current position or canceling
-its computer turn. Start Game asks before clearing an unfinished position; Keep
-Playing returns to that match. Play Again reuses the active match settings, even
-if pending choices differ. Starting a match and undoing both cancel old search.
+match. New Game confirmation and setup do not clear the current position or cancel
+its computer turn. Keep Playing returns to that match before confirmation.
+Play Again reuses the active match settings, even if pending choices differ.
+Starting a match and undoing both cancel old search.
 
 ## Computer difficulty
 

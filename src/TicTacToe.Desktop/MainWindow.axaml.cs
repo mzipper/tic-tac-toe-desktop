@@ -53,13 +53,17 @@ public sealed partial class MainWindow : Window
         {
             if (viewModel.ShowSetup)
             {
-                _matchFocus = FocusManager?.GetFocusedElement();
-                DialogSetup.FocusInitialControl();
+                if (!viewModel.ShowResetConfirmation) { _matchFocus = FocusManager?.GetFocusedElement(); }
             }
-            else
+            else if (!viewModel.ShowResetConfirmation)
             {
                 Dispatcher.UIThread.Post(() => _matchFocus?.Focus());
             }
+        }
+
+        if (eventArgs.PropertyName == nameof(MainWindowViewModel.ShowSetupDialog) && viewModel.ShowSetupDialog)
+        {
+            DialogSetup.FocusInitialControl();
         }
 
         if (eventArgs.PropertyName == nameof(MainWindowViewModel.ShowRules))
@@ -68,9 +72,17 @@ public sealed partial class MainWindow : Window
             else { Dispatcher.UIThread.Post(() => _helpFocus?.Focus()); }
         }
 
-        if (eventArgs.PropertyName == nameof(MainWindowViewModel.ShowResetConfirmation) && viewModel.ShowResetConfirmation)
+        if (eventArgs.PropertyName == nameof(MainWindowViewModel.ShowResetConfirmation))
         {
-            Dispatcher.UIThread.Post(() => KeepPlayingButton.Focus());
+            if (viewModel.ShowResetConfirmation)
+            {
+                _matchFocus = FocusManager?.GetFocusedElement();
+                Dispatcher.UIThread.Post(() => KeepPlayingButton.Focus());
+            }
+            else if (!viewModel.ShowSetup)
+            {
+                Dispatcher.UIThread.Post(() => _matchFocus?.Focus());
+            }
         }
     }
 
@@ -116,7 +128,7 @@ public sealed partial class MainWindow : Window
         {
             if (eventArgs.Key == Key.Escape)
             {
-                if (viewModel.HasActiveMatch) { viewModel.CancelNewGameCommand.Execute(null); }
+                if (viewModel.CanDismissSetup) { viewModel.CancelNewGameCommand.Execute(null); }
                 else { viewModel.Setup.BackCommand.Execute(null); }
                 eventArgs.Handled = true;
             }

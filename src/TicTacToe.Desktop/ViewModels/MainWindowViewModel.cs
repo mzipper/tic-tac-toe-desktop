@@ -16,6 +16,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     private bool _isThinking;
     private bool _showRules;
     private bool _showResetConfirmation;
+    private bool _hasConfirmedNewGame;
     private bool _computerFailed;
     private string _errorMessage = string.Empty;
     private MatchSettings _activeSettings = new(GameVariant.Classic, true, Difficulty.Medium, Mark.X);
@@ -26,9 +27,9 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         _thinkingDelay = thinkingDelay;
         Setup = new GameSetupViewModel(RequestStartGame, OpenRules);
         Setup.SettingsChanged += OnSetupSettingsChanged;
-        NewGameCommand = new RelayCommand(OpenSetup, () => HasActiveMatch && IsMainContentEnabled && !ShowSetup);
-        ConfirmNewGameCommand = new RelayCommand(() => StartNewGame(Setup.Settings), () => ShowResetConfirmation);
-        CancelNewGameCommand = new RelayCommand(CloseSetup, () => HasActiveMatch);
+        NewGameCommand = new RelayCommand(RequestNewGame, () => HasActiveMatch && IsMainContentEnabled && !ShowSetup);
+        ContinueNewGameCommand = new RelayCommand(ConfirmNewGameSetup, () => ShowResetConfirmation);
+        CancelNewGameCommand = new RelayCommand(CloseSetup, () => CanDismissSetup);
         PlayAgainCommand = new RelayCommand(() => StartNewGame(_activeSettings), () => IsFinished && IsMainContentEnabled && !ShowSetup);
         UndoCommand = new RelayCommand(Undo, () => CanUndo);
         OpenRulesCommand = new RelayCommand(OpenRules);
@@ -67,7 +68,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
     public RelayCommand NewGameCommand { get; }
 
-    public RelayCommand ConfirmNewGameCommand { get; }
+    public RelayCommand ContinueNewGameCommand { get; }
 
     public RelayCommand CancelNewGameCommand { get; }
 
@@ -107,6 +108,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
     public bool ShowStartup => !HasActiveMatch;
     public bool ShowSetupDialog => HasActiveMatch && ShowSetup && !ShowRules && !ShowResetConfirmation;
+    public bool CanDismissSetup => HasActiveMatch && !_hasConfirmedNewGame;
     public bool IsFinished => HasActiveMatch && State.IsFinished;
     public bool ShowInstruction => HasActiveMatch && !State.IsFinished && !IsThinking && !_computerFailed;
     public string HelpReturnLabel => ShowSetup ? Setup.IsChoosingMode ? "Back to Game Modes" : "Back to Settings" : "Back to Game";
@@ -263,11 +265,29 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(HasPendingSettings));
     }
 
+    private void RequestNewGame()
+    {
+        if (!State.Moves.IsEmpty && !State.IsFinished)
+        {
+            ShowResetConfirmation = true;
+            return;
+        }
+
+        OpenSetup();
+    }
+
+    private void ConfirmNewGameSetup()
+    {
+        _hasConfirmedNewGame = true;
+        OpenSetup();
+    }
+
     private void OpenSetup()
     {
         Setup.Load(_activeSettings);
         Setup.ShowModeSelection();
         ShowSetup = true;
+        ShowResetConfirmation = false;
     }
 
     private void CloseSetup()
@@ -290,18 +310,13 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
             return;
         }
 
-        if (!State.Moves.IsEmpty && !State.IsFinished)
-        {
-            ShowResetConfirmation = true;
-            return;
-        }
-
         StartNewGame(Setup.Settings);
     }
 
     private void StartNewGame(MatchSettings settings)
     {
         CancelComputerTurn();
+        _hasConfirmedNewGame = false;
         _activeSettings = settings;
         State = GameState.Create(_activeSettings.Variant);
         Setup.Load(settings);
@@ -444,7 +459,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
     private void NotifyScreenChanged()
     {
-        foreach (string property in new[] { nameof(ShowStartup), nameof(ShowSetupDialog), nameof(IsMainContentEnabled), nameof(CanUndo), nameof(HelpReturnLabel) })
+        foreach (string property in new[] { nameof(ShowStartup), nameof(ShowSetupDialog), nameof(CanDismissSetup), nameof(IsMainContentEnabled), nameof(CanUndo), nameof(HelpReturnLabel) })
         {
             OnPropertyChanged(property);
         }
@@ -452,7 +467,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         NewGameCommand.NotifyCanExecuteChanged();
         UndoCommand.NotifyCanExecuteChanged();
         PlayAgainCommand.NotifyCanExecuteChanged();
-        ConfirmNewGameCommand.NotifyCanExecuteChanged();
+        ContinueNewGameCommand.NotifyCanExecuteChanged();
         CancelNewGameCommand.NotifyCanExecuteChanged();
     }
 }

@@ -96,6 +96,9 @@ public sealed class SessionTests
         viewModel.PlayCell(new Cell(0, 1, 1));
         Task turn = viewModel.PendingComputerMove;
         viewModel.NewGameCommand.Execute(null);
+        Assert.True(viewModel.ShowResetConfirmation);
+        Assert.False(viewModel.ShowSetup);
+        viewModel.ContinueNewGameCommand.Execute(null);
         Assert.True(viewModel.Setup.IsChoosingMode);
         viewModel.Setup.ChooseFourBoardsCommand.Execute(null);
         viewModel.PlayCell(new Cell(0, 2, 2));
@@ -106,7 +109,8 @@ public sealed class SessionTests
         Assert.Equal(GameVariant.Classic, viewModel.State.Definition.Variant);
         Assert.True(viewModel.ShowSetup);
         viewModel.CancelNewGameCommand.Execute(null);
-        Assert.False(viewModel.ShowSetup);
+        Assert.True(viewModel.ShowSetup);
+        Assert.False(viewModel.CanDismissSetup);
         Assert.Equal(2, viewModel.State.Moves.Length);
     }
 
@@ -124,6 +128,9 @@ public sealed class SessionTests
         GameState activeMatch = viewModel.State;
 
         viewModel.NewGameCommand.Execute(null);
+        Assert.True(viewModel.ShowResetConfirmation);
+        Assert.False(viewModel.ShowSetupDialog);
+        viewModel.ContinueNewGameCommand.Execute(null);
         Assert.True(viewModel.ShowSetupDialog);
         Assert.True(viewModel.Setup.IsChoosingMode);
         Assert.Equal(variant, viewModel.Setup.SelectedVariant);
@@ -137,12 +144,13 @@ public sealed class SessionTests
         Assert.True(viewModel.Setup.IsChoosingSettings);
         Assert.Same(activeMatch, viewModel.State);
         viewModel.CancelNewGameCommand.Execute(null);
-        Assert.False(viewModel.ShowSetup);
+        Assert.True(viewModel.ShowSetup);
+        Assert.False(viewModel.CancelNewGameCommand.CanExecute(null));
         Assert.Same(activeMatch, viewModel.State);
 
-        viewModel.NewGameCommand.Execute(null);
+        viewModel.Setup.BackCommand.Execute(null);
         Assert.True(viewModel.Setup.IsChoosingMode);
-        Assert.Equal(variant, viewModel.Setup.SelectedVariant);
+        Assert.Equal(1 - variant, viewModel.Setup.SelectedVariant);
         Assert.True(viewModel.Setup.IsHard);
     }
 
@@ -227,21 +235,105 @@ public sealed class SessionTests
     }
 
     [Fact]
-    public void ResetRequiresConfirmationDuringAnUnfinishedMatch()
+    public void UnfinishedMatchIsConfirmedBeforeSetupAndStartsWithoutAnotherPrompt()
     {
         using var viewModel = CreateLocalMatch();
         viewModel.PlayCell(new Cell(0, 0, 0));
         viewModel.NewGameCommand.Execute(null);
-        Assert.False(viewModel.ShowResetConfirmation);
-        viewModel.Setup.StartGameCommand.Execute(null);
         Assert.True(viewModel.ShowResetConfirmation);
+        Assert.False(viewModel.ShowSetup);
+        viewModel.Setup.StartGameCommand.Execute(null);
         Assert.Single(viewModel.State.Moves);
         viewModel.CancelNewGameCommand.Execute(null);
+        Assert.False(viewModel.ShowResetConfirmation);
+        Assert.False(viewModel.ShowSetup);
         Assert.Single(viewModel.State.Moves);
         viewModel.NewGameCommand.Execute(null);
+        viewModel.ContinueNewGameCommand.Execute(null);
+        Assert.True(viewModel.ShowSetupDialog);
+        Assert.False(viewModel.ShowResetConfirmation);
+        Assert.Single(viewModel.State.Moves);
         viewModel.Setup.StartGameCommand.Execute(null);
-        viewModel.ConfirmNewGameCommand.Execute(null);
+        Assert.False(viewModel.ShowResetConfirmation);
+        Assert.False(viewModel.ShowSetup);
         Assert.Empty(viewModel.State.Moves);
+    }
+
+    [Fact]
+    public async Task UpfrontConfirmationKeepsComputerReplyAndCancelReturnsToMatch()
+    {
+        var opponent = new DeferredOpponent();
+        using var viewModel = CreateComputerMatch(opponent);
+        viewModel.PlayCell(new Cell(0, 1, 1));
+        Task turn = viewModel.PendingComputerMove;
+        viewModel.NewGameCommand.Execute(null);
+        viewModel.PlayCell(new Cell(0, 2, 2));
+        Assert.Single(viewModel.State.Moves);
+        opponent.Completion.SetResult(new Cell(0, 0, 0));
+        await turn;
+        Assert.True(viewModel.ShowResetConfirmation);
+        Assert.Equal(2, viewModel.State.Moves.Length);
+        GameState match = viewModel.State;
+        viewModel.CancelNewGameCommand.Execute(null);
+        Assert.False(viewModel.ShowResetConfirmation);
+        Assert.False(viewModel.ShowSetup);
+        Assert.Same(match, viewModel.State);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EmptyAndFinishedMatchesOpenSetupWithoutConfirmation(bool finishMatch)
+    {
+        using var viewModel = CreateLocalMatch();
+        if (finishMatch)
+        {
+            foreach (Cell cell in new[] { new Cell(0, 0, 0), new Cell(0, 1, 0), new Cell(0, 0, 1), new Cell(0, 1, 1), new Cell(0, 0, 2) })
+            {
+                viewModel.PlayCell(cell);
+            }
+        }
+
+        GameState match = viewModel.State;
+        viewModel.NewGameCommand.Execute(null);
+        Assert.False(viewModel.ShowResetConfirmation);
+        Assert.True(viewModel.ShowSetupDialog);
+        Assert.True(viewModel.Setup.IsChoosingMode);
+        Assert.Same(match, viewModel.State);
+    }
+
+    [Fact]
+    public void ConfirmedSetupStaysOpenThroughBackAndHelpUntilStarting()
+    {
+        using var viewModel = CreateLocalMatch();
+        viewModel.PlayCell(new Cell(0, 0, 0));
+        viewModel.NewGameCommand.Execute(null);
+        Assert.True(viewModel.CanDismissSetup);
+        viewModel.ContinueNewGameCommand.Execute(null);
+        Assert.False(viewModel.CanDismissSetup);
+        viewModel.Setup.ChooseFourBoardsCommand.Execute(null);
+        viewModel.Setup.IsHard = true;
+        viewModel.Setup.OpenHelpCommand.Execute(null);
+        viewModel.SelectedHelpVariant = 0;
+        viewModel.CloseRulesCommand.Execute(null);
+        viewModel.CancelNewGameCommand.Execute(null);
+        Assert.True(viewModel.ShowSetupDialog);
+        Assert.True(viewModel.Setup.IsChoosingSettings);
+        viewModel.Setup.BackCommand.Execute(null);
+        viewModel.Setup.BackCommand.Execute(null);
+        Assert.True(viewModel.ShowSetupDialog);
+        Assert.True(viewModel.Setup.IsChoosingMode);
+        Assert.Equal(1, viewModel.Setup.SelectedVariant);
+        Assert.True(viewModel.Setup.IsHard);
+        viewModel.Setup.ChooseFourBoardsCommand.Execute(null);
+        viewModel.Setup.StartGameCommand.Execute(null);
+        Assert.False(viewModel.ShowSetup);
+        Assert.True(viewModel.CanDismissSetup);
+        Assert.Empty(viewModel.State.Moves);
+        viewModel.NewGameCommand.Execute(null);
+        Assert.False(viewModel.ShowResetConfirmation);
+        viewModel.CancelNewGameCommand.Execute(null);
+        Assert.False(viewModel.ShowSetup);
     }
 
     [Fact]
@@ -253,10 +345,10 @@ public sealed class SessionTests
         Task oldTurn = viewModel.PendingComputerMove;
         Assert.True(viewModel.IsThinking);
         viewModel.NewGameCommand.Execute(null);
+        viewModel.ContinueNewGameCommand.Execute(null);
         viewModel.Setup.SelectedVariant = 1;
         viewModel.Setup.SelectedOpponent = 0;
         viewModel.Setup.StartGameCommand.Execute(null);
-        viewModel.ConfirmNewGameCommand.Execute(null);
         opponent.Completion.SetResult(new Cell(0, 0, 1));
         await oldTurn;
         Assert.Empty(viewModel.State.Moves);
