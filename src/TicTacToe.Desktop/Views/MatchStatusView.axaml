@@ -1,60 +1,40 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:TicTacToe.Desktop.ViewModels" xmlns:views="using:TicTacToe.Desktop.Views"
              x:Class="TicTacToe.Desktop.Views.MatchStatusView" x:DataType="vm:MainWindowViewModel">
-  <StackPanel Spacing="8">
-    <StackPanel IsVisible="{Binding !IsFourBoards}" Spacing="4">
-      <TextBlock Text="Game Mode" Classes="muted" FontSize="12" FontWeight="SemiBold" />
-      <TextBlock Text="{Binding GameTitle}" Classes="page-title" />
-      <TextBlock Text="{Binding GameDescription}" Classes="muted" />
-      <StackPanel Orientation="Horizontal" Spacing="24" Margin="0,12,0,0">
-        <StackPanel Orientation="Horizontal" Spacing="6">
-          <TextBlock Text="Opponent:" Classes="muted" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding OpponentLabel}" VerticalAlignment="Center" />
-        </StackPanel>
-        <StackPanel IsVisible="{Binding HasComputerOpponent}" Orientation="Horizontal" Spacing="6">
-          <TextBlock Text="Difficulty:" Classes="muted" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding DifficultyLabel}" VerticalAlignment="Center" />
-        </StackPanel>
+  <StackPanel>
+    <TextBlock Text="Players" Classes="muted" FontSize="12" FontWeight="SemiBold" />
+    <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,10,0,0">
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="8,6">
+        <TextBlock Text="X" Foreground="#1C58B3" FontSize="20" FontWeight="SemiBold" Width="20" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding XPlayerLabel}" VerticalAlignment="Center" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="8,6">
+        <TextBlock Text="O" Foreground="#A14B12" FontSize="20" FontWeight="SemiBold" Width="20" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding OPlayerLabel}" VerticalAlignment="Center" />
       </StackPanel>
     </StackPanel>
-    <StackPanel IsVisible="{Binding IsFourBoards}" Spacing="4">
-      <TextBlock Text="Game Mode" Classes="muted" FontSize="12" FontWeight="SemiBold" />
-      <TextBlock Text="{Binding GameTitle}" Classes="page-title" />
-      <TextBlock Text="{Binding GameDescription}" Classes="muted" />
-      <StackPanel Orientation="Horizontal" Spacing="24" Margin="0,12,0,0">
-        <StackPanel Orientation="Horizontal" Spacing="6">
-          <TextBlock Text="Opponent:" Classes="muted" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding OpponentLabel}" VerticalAlignment="Center" />
-        </StackPanel>
-        <StackPanel IsVisible="{Binding HasComputerOpponent}" Orientation="Horizontal" Spacing="6">
-          <TextBlock Text="Difficulty:" Classes="muted" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding DifficultyLabel}" VerticalAlignment="Center" />
-        </StackPanel>
-      </StackPanel>
-    </StackPanel>
-    <StackPanel Orientation="Horizontal" Spacing="24" Margin="0,8,0,0">
-      <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Text="X" Foreground="#1C58B3" FontWeight="SemiBold" /><TextBlock Text="{Binding XPlayerLabel}" /></StackPanel>
-      <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Text="O" Foreground="#A14B12" FontWeight="SemiBold" /><TextBlock Text="{Binding OPlayerLabel}" /></StackPanel>
-    </StackPanel>
-    <!-- Reserve turn details so replies and finished results do not move the board. -->
-    <Grid MinHeight="92">
-      <StackPanel IsVisible="{Binding !IsFinished}" Spacing="8">
-        <Grid IsVisible="{Binding HasMoves}" MinHeight="16">
-          <TextBlock Text="{Binding LastMoveLabel}" Classes="muted" IsVisible="{Binding HasMoves}" TextWrapping="Wrap" FontSize="12" LineHeight="16" />
+    <Grid Margin="0,26,0,0">
+      <StackPanel IsVisible="{Binding !IsFinished}">
+        <Border Background="#DBE2EB" Height="1" />
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" MinHeight="34" Margin="0,22,0,0">
+          <TextBlock Text="{Binding StatusSymbol}" Classes="status-symbol" Classes.o="{Binding IsOTurn}" FontSize="27" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{Binding StatusTitle}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+          <views:BusyIndicator Grid.Column="2" IsVisible="{Binding IsThinking}" VerticalAlignment="Center" />
         </Grid>
-        <StackPanel Orientation="Horizontal" Spacing="10" Height="32" Margin="0,8,0,0">
-          <TextBlock Text="{Binding StatusSymbol}" Classes="status-symbol" Classes.o="{Binding IsOTurn}" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding StatusTitle}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
-          <views:BusyIndicator IsVisible="{Binding IsThinking}" VerticalAlignment="Center" />
-        </StackPanel>
-        <Grid MinHeight="20">
-          <TextBlock Text="{Binding StatusDescription}" Classes="muted" IsVisible="{Binding ShowInstruction}" TextWrapping="Wrap" LineHeight="20" />
+        <Grid MinHeight="21" Margin="0,9,0,0">
+          <TextBlock Text="{Binding StatusDescription}" Classes="muted" IsVisible="{Binding ShowInstruction}" TextWrapping="Wrap" LineHeight="21" />
         </Grid>
-        <TextBlock Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Foreground="#9B301F" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-        <Button Content="Retry" Classes="secondary" IsVisible="{Binding CanRetryComputer}" Command="{Binding RetryComputerCommand}" HorizontalAlignment="Left" />
+        <Grid MinHeight="18" Margin="0,18,0,0">
+          <TextBlock Text="{Binding LastMoveLabel}" Classes="muted" IsVisible="{Binding HasMoves}" TextWrapping="Wrap" FontSize="12" LineHeight="18" />
+        </Grid>
+        <TextBlock Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Foreground="#9B301F" TextWrapping="Wrap" Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite" />
+        <Button Content="Retry" Classes="secondary" IsVisible="{Binding CanRetryComputer}" Command="{Binding RetryComputerCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
       </StackPanel>
       <Grid IsVisible="{Binding IsFourBoards}">
-        <views:MatchResultView IsVisible="{Binding IsFinished}" Margin="0,8,0,0" VerticalAlignment="Top" />
+        <StackPanel IsVisible="{Binding IsFinished}">
+          <Border Background="#DBE2EB" Height="1" />
+          <views:MatchResultView Margin="0,22,0,0" />
+        </StackPanel>
       </Grid>
     </Grid>
   </StackPanel>

@@ -39,6 +39,8 @@ the published build includes its .NET runtime and dependency notices.
   returns to it. X always starts; choose O to let the computer open.
 - The turn message identifies the player and mark. Three pulsing dots indicate
   the computer's turn; Windows' animation preference is respected.
+- Both modes center the boards, with the mode and match settings on the left and
+  static player identities and turn information on the right.
 - Click any empty square. In Four boards mode, you may play on **any** board.
 - The last move has a stronger border. Winning cells have a green background and
   border, and the result is announced in text.

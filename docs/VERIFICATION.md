@@ -104,6 +104,25 @@ flow checks and portable Windows builds are recorded below.
   DPI/text-scale configurations were not tested. Rebuilt the self-contained
   Windows executable with `scripts/publish.ps1`, including dependency notices.
 
+- Centered gameplay layout, 2026-11-17: Implemented the agreed browser design in
+  the native app. Both modes use the same left-aligned 32px heading and short goal,
+  followed by a 32px gap and two label/value rows for opponent and difficulty.
+  The boards are centered independently of the side information. Player identities
+  remain on one static row; the larger turn message, instructions, and last move
+  are grouped on the right. Classic's result/actions stay below its board; Four
+  boards' result/actions wrap within the right panel. Board styling is retained.
+  Inspected both modes at default and minimum Windows window sizes. Completed a
+  Classic row win and a Four boards space-diagonal win at minimum size: the boards
+  stayed stationary, all four boards remained visible, and result actions fit.
+  Checked local turns, keyboard focus, F1/Escape help, result settings, Undo after
+  a win, computer opening as X, thinking feedback, and computer Undo. The portable
+  Release app was also launched and inspected, including its minimum-size computer
+  turn label wrapping without clipping. The Debug solution build passed with zero
+  warnings/errors; all 39 tests, formatting verification, and `git diff --check`
+  passed. Rebuilt the self-contained Release executable with dependency notices
+  using `scripts/publish.ps1`. macOS and other DPI/text-scale configurations remain
+  untested.
+
 ## Earlier baseline checks
 
 These checks predate the updated flow. The self-contained executable has since

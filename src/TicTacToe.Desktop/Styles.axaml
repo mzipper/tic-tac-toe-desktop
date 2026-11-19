@@ -12,7 +12,7 @@
   <Style Selector="TextBlock.muted">
     <Setter Property="Foreground" Value="#53677C" />
   </Style>
-  <Style Selector="StackPanel.result-group.centered > TextBlock, StackPanel.result-group.centered > StackPanel">
+  <Style Selector="StackPanel.result-group.centered > TextBlock, StackPanel.result-group.centered > WrapPanel">
     <Setter Property="HorizontalAlignment" Value="Center" />
   </Style>
   <Style Selector="TextBlock.eyebrow">

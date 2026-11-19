@@ -2,7 +2,6 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TicTacToe.Core;
@@ -32,7 +31,6 @@ public sealed partial class MainWindow : Window
 
         _viewModel = DataContext as MainWindowViewModel;
         if (_viewModel is not null) { _viewModel.PropertyChanged += OnViewModelChanged; }
-        UpdatePlayLayout();
     }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs eventArgs)
@@ -44,7 +42,6 @@ public sealed partial class MainWindow : Window
 
         if (eventArgs.PropertyName == nameof(MainWindowViewModel.IsFourBoards))
         {
-            UpdatePlayLayout();
             Dispatcher.UIThread.Post(() =>
             {
                 ResizeCells();
@@ -77,15 +74,6 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void UpdatePlayLayout()
-    {
-        bool fourBoards = _viewModel?.IsFourBoards == true;
-        GameArea.MaxWidth = fourBoards ? 900 : 600;
-        GameArea.ColumnDefinitions = new ColumnDefinitions(fourBoards ? "*,24,320" : "*");
-        BoardComposition.HorizontalAlignment = fourBoards ? HorizontalAlignment.Right : HorizontalAlignment.Center;
-        Grid.SetColumn(FourStatusHost, fourBoards ? 2 : 0);
-    }
-
     private void FocusFirstCell() => this.GetVisualDescendants().OfType<Button>()
         .FirstOrDefault(button => button.DataContext is CellViewModel)?.Focus();
 
@@ -95,9 +83,7 @@ public sealed partial class MainWindow : Window
     {
         if (DataContext is MainWindowViewModel viewModel)
         {
-            double supportingContentHeight = viewModel.IsFourBoards ? 0 :
-                ClassicStatusHost.DesiredSize.Height + ClassicResultsSlot.MinHeight + (2 * BoardComposition.Spacing);
-            viewModel.ResizeCells(BoardHost.Bounds.Width, BoardHost.Bounds.Height - supportingContentHeight);
+            viewModel.ResizeCells(BoardHost.Bounds.Width, BoardHost.Bounds.Height);
         }
     }
 

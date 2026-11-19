@@ -168,11 +168,11 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
     public bool IsFourBoards => State.Definition.Variant == GameVariant.Cube;
 
-    public string GameTitle => IsFourBoards ? "Four Boards · 4×4 each" : "Classic · 3×3";
+    public string GameTitle => IsFourBoards ? "Four boards" : "Classic";
 
     public string GameDescription => State.Definition.Variant == GameVariant.Classic
         ? "Get three in a row."
-        : "Get four in a row.";
+        : "Get four in a straight line.";
 
     public bool HasComputerOpponent => _activeSettings.AgainstComputer;
 

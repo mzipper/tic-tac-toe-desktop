@@ -59,13 +59,14 @@
                              Width="620" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24" />
       </Grid>
 
-      <Grid Grid.Row="1" Name="GameArea" IsVisible="{Binding HasActiveMatch}" Margin="24,16">
-        <views:MatchStatusView Name="FourStatusHost" Grid.Column="2" IsVisible="{Binding IsFourBoards}" VerticalAlignment="Center" />
-        <Grid Name="BoardHost" SizeChanged="OnBoardHostSizeChanged">
-          <StackPanel Name="BoardComposition" Spacing="16" HorizontalAlignment="Center" VerticalAlignment="Center">
-            <views:MatchStatusView Name="ClassicStatusHost" IsVisible="{Binding !IsFourBoards}"
-                                   Width="{Binding #BoardsList.Bounds.Width}" MinWidth="300" SizeChanged="OnBoardHostSizeChanged" />
-            <ItemsControl Name="BoardsList" ItemsSource="{Binding Boards}" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <Grid Grid.Row="1" Name="GameArea" IsVisible="{Binding HasActiveMatch}" Margin="36,16"
+            ColumnDefinitions="*,28,1.8*,28,*">
+        <views:MatchContextView MaxWidth="240" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,8,0,0" />
+        <Grid Grid.Column="4" Name="StatusHost">
+          <views:MatchStatusView Width="{Binding #StatusHost.Bounds.Width}" MaxWidth="240" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,22,0,0" />
+        </Grid>
+        <Grid Grid.Column="2" Name="BoardHost" RowDefinitions="*,Auto,*" SizeChanged="OnBoardHostSizeChanged">
+            <ItemsControl Grid.Row="1" Name="BoardsList" ItemsSource="{Binding Boards}" HorizontalAlignment="Center" VerticalAlignment="Center">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:BoardViewModel">
@@ -88,11 +89,10 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <!-- Classic reserves the same result space throughout the match. -->
-            <Grid Name="ClassicResultsSlot" MinHeight="80" IsVisible="{Binding !IsFourBoards}">
+            <!-- Equal outer rows center the board independently of result visibility. -->
+            <Grid Grid.Row="2" Name="ClassicResultsSlot" MinHeight="80" IsVisible="{Binding !IsFourBoards}" Margin="0,20,0,0" VerticalAlignment="Top">
               <views:MatchResultView IsVisible="{Binding IsFinished}" VerticalAlignment="Top" />
             </Grid>
-          </StackPanel>
         </Grid>
       </Grid>
 

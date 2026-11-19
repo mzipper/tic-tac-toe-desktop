@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TicTacToe.Desktop.ViewModels"
+             x:Class="TicTacToe.Desktop.Views.MatchContextView" x:DataType="vm:MainWindowViewModel">
+  <StackPanel>
+    <TextBlock Text="{Binding GameTitle}" FontSize="32" FontWeight="SemiBold" LineHeight="38.4" />
+    <TextBlock Text="{Binding GameDescription}" Classes="muted" FontSize="15" LineHeight="22.5"
+               TextWrapping="Wrap" Margin="0,10,0,0" />
+    <StackPanel Spacing="6" Margin="0,32,0,0">
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <TextBlock Text="Opponent:" Classes="muted" /><TextBlock Text="{Binding OpponentLabel}" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasComputerOpponent}">
+        <TextBlock Text="Difficulty:" Classes="muted" /><TextBlock Text="{Binding DifficultyLabel}" />
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -25,7 +25,7 @@ replacing a UI would still require rebuilding that UI.
 | `GameSetupViewModel`, `MatchSettings` | Draft choices, mode/settings navigation, immutable match configuration |
 | `Views/GameSetupView` | Shared startup and popup presentation, native exclusive choices and view-only focus |
 | `Views/BusyIndicator` | Three-dot activity animation and Windows reduced-animation preference |
-| `Views/MatchStatusView`, `Views/MatchResultView` | Shared match information and result/action groups |
+| `Views/MatchContextView`, `Views/MatchStatusView`, `Views/MatchResultView` | Shared mode/settings heading, player/turn information, and result/action groups |
 | `BoardViewModel`, `CellViewModel` | Display-ready cell state and accessible labels |
 | `RulesExamplesViewModel` | Player-facing winning-line diagrams and example selection |
 | `MainWindow.axaml` / `Styles.axaml` | Layout, dialogs, visual hierarchy, focus styling |
@@ -84,20 +84,26 @@ the interface permanently busy.
    popup. Opening settings preserves the match and its search; Start Game applies
    the draft after confirmation when needed. Play Again uses active settings.
 6. **Accessible 2D presentation:** coordinates, symbols, status text, a last-move
-   border, and keyboard navigation supplement color. Four boards form one vertical
-   column; status lives beside it to preserve vertical space. Classic's mode,
-   goal, opponent, players, and turn form a board-width header directly above
-   its board. The native title bar identifies the app; the 64px command-only
-   toolbar groups New game and Undo turn on the left and How to play on the right.
+   border, and keyboard navigation supplement color. Both modes use a centered
+   playing surface, with mode/settings on the left and players/turn on the right.
+   Equal side columns keep the boards centered independently of the text. The
+   shared 32px heading and goal sit above two ordinary label/value rows, separated
+   by a 32px gap. Player identities stay on one static row; only the turn message
+   indicates whose turn it is. Last-move text follows the turn instructions.
+   Four boards form one vertical column. The native title bar identifies the app;
+   the 64px command-only toolbar groups New game and Undo turn on the left and
+   How to play on the right.
    Mode headings remain with the gameplay information below the toolbar.
    Toolbar commands stay available during play, and finished
    boards remain visible. The result and replay/settings actions form one group:
    centered beneath Classic's board, or beneath the players in Four Boards' side
    panel. One shared result view renders both groups. Board labels sit to
    the left of their squares. Resizable cells keep the complete stack visible at
-   the supported minimum window size. Turn text and result controls have reserved
-   layout space so showing them never moves or resizes the board. Position
-   details use tooltips/accessibility.
+   the supported minimum window size. Separate information columns and reserved
+   result space keep the boards stationary across turns and results. Position
+   details use tooltips/accessibility. Equal outer rows around the board keep
+   Classic's result below it without shifting the board. Four boards' result
+   buttons wrap within the right panel at the minimum window width.
 7. **Player/developer information boundary:** the app calls the mode Four boards,
    gives plain-language instructions and visual examples, and omits geometric
    totals and implementation details. Exact geometry and search behavior remain
