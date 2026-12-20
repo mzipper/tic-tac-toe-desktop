@@ -31,6 +31,8 @@ replacing a UI would still require rebuilding that UI.
 | `MainWindow.axaml` / `Styles.axaml` | Layout, dialogs, visual hierarchy, focus styling |
 | `MainWindow.axaml.cs` | View-only sizing, keyboard routing, modal focus restoration |
 | `App.axaml.cs` | Composition root and application lifetime |
+| `Views/AboutWindow`, `AboutViewModel`, `Licensing/LicenseCatalog` | Modal version display and offline, selectable third-party notices |
+| `build/ThirdPartyNotices.targets` | Embed notices from resolved packages and the self-contained runtime |
 
 ## State and concurrency
 
@@ -101,7 +103,7 @@ the interface permanently busy.
    indicates whose turn it is. Last-move text follows the turn instructions.
    Four boards form one vertical column. The native title bar identifies the app;
    the 64px command-only toolbar groups New game and Undo turn on the left and
-   How to play on the right.
+   How to play and About on the right.
    Mode headings remain with the gameplay information below the toolbar.
    Toolbar commands stay available during play, and finished
    boards remain visible. The result and replay/settings actions form one group:
@@ -120,6 +122,26 @@ the interface permanently busy.
 8. **Independent help navigation:** a separate help-mode selection controls the
    examples. Opening help selects the draft mode from setup or active mode during play; browsing it never applies
    setup changes, resets the match, or starts a new game.
+
+9. **Portable distribution and notices:** Windows publishing bundles the runtime
+   and native dependencies into one EXE. Native libraries self-extract at startup.
+   A clean staging directory is checked for exactly one EXE before replacing
+   production output; sibling archives are untouched. License texts and package
+   copyright metadata are embedded resources, collected from the resolved package
+   versions at build time. About shows the assembly's informational version without
+   its commit suffix; the main title remains Tic Tac Toe. Its Licenses tab reads
+   resources without filesystem/network access. The owned modal and focus
+   restoration are view concerns and do not alter the match or pending settings.
+   New-game overlays expose the same dialog without dismissing setup. No creator
+   credit or game-specific license is supplied.
+10. **Explicit release identity:** the desktop project sets `<Version>` in one
+    place. About reads the build metadata; the archive command reads the native EXE's
+    product version (without its commit suffix) identifies a local release archive.
+    Ordinary publishing updates only production. After owner review, the separate
+    `archive-release.ps1` command retains one EXE per version without date/time
+    folders. Identical archives are reused; a different build cannot overwrite an
+    existing version. Project-only changelog entries remain drafts until the owner
+    approves them; local archives do not imply approval or remote publication.
 
 ## Extension points and limits
 

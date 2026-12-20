@@ -26,8 +26,15 @@ pinned SDK into `.tools/dotnet` and verifies its SHA-512 checksum. Then run
 `scripts/dotnet.ps1 restore TicTacToe.sln --locked-mode` and `scripts/run.ps1`.
 
 For a portable Windows build, run `scripts/publish.ps1` and launch
-`.artifacts/win-x64/TicTacToe.Desktop.exe`. Keep its whole folder together;
-the published build includes its .NET runtime and dependency notices.
+`.artifacts/win-x64/TicTacToe.Desktop.exe`. This is the only file needed to share
+the game: it includes its .NET runtime, dependencies, and license notices.
+Native libraries extract automatically to the Windows temporary directory on launch.
+Publishing uses clean staging and replaces the production folder only after
+confirming it contains exactly one EXE; other folders under `.artifacts` are preserved.
+After owner review, `scripts/archive-release.ps1` keeps the approved EXE in
+`.artifacts/releases/<version>/TicTacToe.Desktop.exe`. One EXE is retained per
+version; an existing, different EXE is never overwritten. Ordinary publishing
+does not add release archives. These are local files, not remote publications.
 
 ## Play
 
@@ -54,6 +61,9 @@ the published build includes its .NET runtime and dependency notices.
 - **How to play** has Classic, Four boards, and Gameplay & controls tabs. Help
   initially opens on the active mode; browsing examples never changes your game
   or setup.
+- **About** shows the build version and a **Licenses** tab with the complete
+  third-party notices, available offline. Select a component to read its terms.
+  Close or Escape returns to the game or setup.
 
 | Key | Action |
 | --- | --- |
@@ -94,6 +104,7 @@ package is installed. See [development guidance](CONTRIBUTING.md).
 | `docs/RULES.md` | Precise rules and coordinate examples |
 | `docs/ARCHITECTURE.md` | Boundaries, SOLID, async safety, and design decisions |
 | `docs/VERIFICATION.md` | Actual checks and remaining validation limits |
+| `CHANGELOG.md` | Project-only release notes, reviewed by the owner before finalizing |
 | `AGENTS.md` | Short entry point and invariants for AI contributors |
 | `design-preview/index.html` | Local comparison of proposed new-game flows and layouts |
 

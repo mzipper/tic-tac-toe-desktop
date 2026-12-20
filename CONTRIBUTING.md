@@ -49,11 +49,32 @@ that depend on a particular machine's speed.
 
 Use stable free packages. Update versions and both `packages.lock.json` and
 `packages.win-x64.lock.json` together. For a deliberate update, restore the
-solution and then the desktop project with `'-p:RuntimeIdentifier=win-x64'
+solution and then the desktop project with `'-p:RuntimeIdentifier=win-x64' '-p:PublishSingleFile=true'
 --force-evaluate` (the MSBuild property selects its separate publishing lock).
 Inspect changes and run verification. Refresh dependency notices when
 changing shipped packages. Never commit `.tools`, `.artifacts`, build output,
 credentials, or local IDE files.
+
+## Versions and release notes
+
+Set the game version in the desktop project's `<Version>` property. About and
+the EXE metadata use that value. Start with `0.1.0` during development and choose
+`1.0.0` for the first finished release. Use patch increments for fixes/polish,
+minor increments for features, and major increments for a major new generation;
+reset the smaller numbers when increasing a larger one. Change versions for new
+releases, not every edit or local build.
+
+Draft short, player-facing notes in `CHANGELOG.md`. The owner reviews and approves
+the exact entry before it is marked as released. Keep it in the project; do not
+embed it in the game or distribute it separately. Local production builds may
+be prepared for review while the entry is still a draft.
+
+`scripts/publish.ps1` keeps production as one EXE. Once the owner approves the
+changelog and exact build, run `scripts/archive-release.ps1` to retain that EXE
+under `.artifacts/releases/<embedded-version>/`. It reuses an identical existing
+copy and refuses to overwrite a different build with the same version. Keep one
+EXE per version, with no date/time folders. These archives are ignored by Git
+and are not remote publications; archiving does not approve the changelog.
 
 ## Commit messages
 

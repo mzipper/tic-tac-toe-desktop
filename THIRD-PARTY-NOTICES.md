@@ -15,8 +15,14 @@ The project's own source license is a separate decision for its owner.
 | ANGLE native binaries | BSD-style and bundled notices in its package |
 | xUnit, test runner, Microsoft test SDK | Development/test-only; not included in published game |
 
-`packages.lock.json` records exact dependency versions. `scripts/publish.ps1`
-copies bundled license/notice files, NuGet copyright declarations, the common MIT
-text, Inter's font license, and .NET runtime notices into `ThirdPartyNotices` beside
-the published game. Keep those files with redistributions. Some notices cover
-additional native components; preserve the supplied text in full.
+The package lock files record exact dependency versions.
+`build/ThirdPartyNotices.targets` embeds the resolved packages' license/notice
+files and NuGet metadata, the common MIT text, Inter's font license, and Lucide's
+notices during builds. Self-contained publishing also embeds the resolved .NET
+runtime's notices. **About → Licenses** displays the full supplied text and
+copyright declarations offline as selectable, read-only text.
+
+The Windows release is one EXE; no companion notice folder is required.
+Some notices cover additional native components; preserve the supplied text in
+full when updating dependencies. `scripts/notices.ps1` remains a legacy helper
+for exporting loose package notices to a separately specified directory.

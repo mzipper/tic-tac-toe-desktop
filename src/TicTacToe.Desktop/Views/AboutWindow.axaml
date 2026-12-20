@@ -1,0 +1,49 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:TicTacToe.Desktop.ViewModels"
+        xmlns:licensing="using:TicTacToe.Desktop.Licensing"
+        x:Class="TicTacToe.Desktop.Views.AboutWindow"
+        x:DataType="vm:AboutViewModel"
+        Title="About Tic Tac Toe" Width="860" Height="620" MinWidth="760" MinHeight="500"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" CanMinimize="False" CanMaximize="False"
+        KeyDown="OnWindowKeyDown">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="24">
+    <TextBlock Text="About Tic Tac Toe" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,16" />
+    <TabControl Grid.Row="1" Classes="help-tabs">
+      <TabItem Header="About" Classes="help-tab" AutomationProperties.Name="About">
+        <Border Background="White" Padding="32">
+          <StackPanel Spacing="14" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <TextBlock Text="Tic Tac Toe" FontSize="28" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <SelectableTextBlock Text="{Binding VersionLabel}" Classes="muted" HorizontalAlignment="Center" />
+            <TextBlock Text="Classic and Four boards." HorizontalAlignment="Center" Margin="0,10,0,0" />
+            <TextBlock Text="Play locally or against the computer." Classes="muted" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </TabItem>
+      <TabItem Header="Licenses" Classes="help-tab" AutomationProperties.Name="Licenses">
+        <Grid RowDefinitions="Auto,*" Margin="16">
+          <TextBlock Text="Third-party software, fonts, and icons used by this game." TextWrapping="Wrap" Margin="0,0,0,14" />
+          <Grid Grid.Row="1" ColumnDefinitions="210,16,*">
+            <ListBox ItemsSource="{Binding Notices}" SelectedItem="{Binding SelectedNotice, Mode=TwoWay}"
+                     AutomationProperties.Name="Licensed components" BorderBrush="#7A8DA3" BorderThickness="1"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="licensing:LicenseNotice">
+                  <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <Border Grid.Column="2" BorderBrush="#7A8DA3" BorderThickness="1" Background="White" CornerRadius="4">
+              <ScrollViewer Name="NoticeScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <SelectableTextBlock Text="{Binding SelectedNotice.Text}" TextWrapping="Wrap" Margin="16"
+                                     AutomationProperties.Name="License and copyright notices" />
+              </ScrollViewer>
+            </Border>
+          </Grid>
+        </Grid>
+      </TabItem>
+    </TabControl>
+    <Button Grid.Row="2" Name="CloseAboutButton" Content="Close" Classes="primary" HorizontalAlignment="Right"
+            Margin="0,20,0,0" Click="OnClose" />
+  </Grid>
+</Window>

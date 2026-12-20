@@ -2,10 +2,12 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TicTacToe.Core;
 using TicTacToe.Desktop.ViewModels;
+using TicTacToe.Desktop.Views;
 
 namespace TicTacToe.Desktop;
 
@@ -88,6 +90,13 @@ public sealed partial class MainWindow : Window
 
     private void FocusFirstCell() => this.GetVisualDescendants().OfType<Button>()
         .FirstOrDefault(button => button.DataContext is CellViewModel)?.Focus();
+
+    private async void OnOpenAbout(object? sender, RoutedEventArgs eventArgs)
+    {
+        IInputElement? previousFocus = FocusManager?.GetFocusedElement();
+        await new AboutWindow().ShowDialog(this);
+        previousFocus?.Focus();
+    }
 
     private void OnBoardHostSizeChanged(object? sender, SizeChangedEventArgs eventArgs) => ResizeCells();
 

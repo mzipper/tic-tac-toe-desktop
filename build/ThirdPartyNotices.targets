@@ -1,0 +1,39 @@
+<Project>
+  <!-- Read the resolved package versions, so normal builds and publishing embed
+       the notices for their actual dependencies without a script/runtime requirement. -->
+  <Target Name="CollectThirdPartyNotices" BeforeTargets="AssignTargetPaths"
+          DependsOnTargets="ResolvePackageAssets;ResolveFrameworkReferences">
+    <ItemGroup>
+      <_NoticeAsset Include="@(RuntimeCopyLocalItems);@(NativeCopyLocalItems);@(RuntimeTargetsCopyLocalItems)"
+                    Condition="'%(NuGetPackageId)' != ''" />
+      <_NoticePackage Include="$(NuGetPackageRoot)/$([System.String]::Copy('%(_NoticeAsset.NuGetPackageId)').ToLowerInvariant())/%(_NoticeAsset.NuGetPackageVersion)">
+        <Component>%(_NoticeAsset.NuGetPackageId)</Component>
+      </_NoticePackage>
+      <_NoticePackage Include="%(ResolvedRuntimePack.PackageDirectory)"
+                      Condition="'$(SelfContained)' == 'true' and '%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'">
+        <Component>.NET</Component>
+      </_NoticePackage>
+    </ItemGroup>
+    <RemoveDuplicates Inputs="@(_NoticePackage)">
+      <Output TaskParameter="Filtered" ItemName="_DistinctNoticePackage" />
+    </RemoveDuplicates>
+    <Error Condition="!Exists('%(_DistinctNoticePackage.Identity)')"
+           Text="Missing dependency notices directory: %(_DistinctNoticePackage.Identity). Restore the locked packages before building." />
+    <ItemGroup>
+      <_NoticeFile Include="%(_DistinctNoticePackage.Identity)/*.nuspec;%(_DistinctNoticePackage.Identity)/*LICENSE*;%(_DistinctNoticePackage.Identity)/*license*;%(_DistinctNoticePackage.Identity)/*licence*;%(_DistinctNoticePackage.Identity)/*NOTICE*;%(_DistinctNoticePackage.Identity)/*COPYING*;%(_DistinctNoticePackage.Identity)/*OFL*">
+        <Component>%(_DistinctNoticePackage.Component)</Component>
+      </_NoticeFile>
+      <_NoticeFile Include="$(MSBuildThisFileDirectory)../licenses/Inter-OFL.txt"><Component>Inter</Component></_NoticeFile>
+      <_NoticeFile Include="$(MSBuildThisFileDirectory)../licenses/Lucide.txt"><Component>Lucide</Component></_NoticeFile>
+      <_NoticeFile Include="$(MSBuildThisFileDirectory)../licenses/MIT.txt"><Component>License terms</Component></_NoticeFile>
+    </ItemGroup>
+    <RemoveDuplicates Inputs="@(_NoticeFile)">
+      <Output TaskParameter="Filtered" ItemName="_DistinctNoticeFile" />
+    </RemoveDuplicates>
+    <ItemGroup>
+      <EmbeddedResource Include="@(_DistinctNoticeFile)">
+        <LogicalName>ThirdPartyNotices/%(_DistinctNoticeFile.Component)/%(_DistinctNoticeFile.Filename)%(_DistinctNoticeFile.Extension)</LogicalName>
+      </EmbeddedResource>
+    </ItemGroup>
+  </Target>
+</Project>

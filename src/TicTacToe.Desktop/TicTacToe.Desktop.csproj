@@ -5,6 +5,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyTitle>Tic Tac Toe</AssemblyTitle>
     <Product>Tic Tac Toe</Product>
+    <Version>0.1.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.6" />
@@ -15,6 +16,6 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="TicTacToe.Tests" />
-    <None Include="../../licenses/Lucide.txt" Link="ThirdPartyNotices/Lucide.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <Import Project="../../build/ThirdPartyNotices.targets" />
 </Project>

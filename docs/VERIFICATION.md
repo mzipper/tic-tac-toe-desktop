@@ -1,13 +1,95 @@
 # Verification record
 
 Verified on Windows x64 with .NET SDK 10.0.404 and Avalonia 12.1.6.
-Latest automated checks and setup/development build: 2026-11-18. Earlier gameplay
-flow checks and portable Windows builds are recorded below.
+Latest automated checks and single-file Windows release: 2026-11-25. Earlier
+gameplay flow checks and portable Windows builds are recorded below.
+
+## Release archive simplification (2026-11-25)
+
+- Removed date/time folders. Checked that both `0.1.0` test EXEs and production
+  had the same SHA-256, copied one verified EXE directly into
+  `.artifacts/releases/0.1.0/`, then deleted only the two identical test folders.
+  The existing copy remains a review build; its changelog is still a draft.
+- Ordinary publishing no longer creates release archives. The separate
+  `scripts/archive-release.ps1` command is for use after owner review and keeps
+  one EXE per version. It reuses matching content and refuses a different build
+  for an already archived version. Updated the release workflow documentation.
+- Parsed both PowerShell scripts, checked the existing-copy and refusal paths,
+  and verified the flat archive's hash, one-file layout, and original folder-build
+  preservation. No C# or UI code changed, so game tests and visual checks were
+  not repeated for this follow-up.
+
+## Earlier version/archive checks (2026-11-25; timestamp layout superseded)
+
+- Set the desktop project's explicit version to `0.1.0`; About continues to read
+  assembly metadata. Added project-only `CHANGELOG.md` with a draft entry awaiting
+  owner review, and documented the approval and version-bump workflow.
+- `scripts/verify.ps1`: zero build warnings/errors, all 47 tests passed, and
+  formatting verification passed outside the sandbox for local socket/pipe access.
+- Published twice with locked dependencies. Both builds were archived separately
+  under `.artifacts/releases/0.1.0/<UTC-build-timestamp>/`. SHA-256 checks proved
+  the first archive was not modified and the newest copy matches production.
+- Native EXE metadata and generated assembly metadata identify version `0.1.0`.
+  Production contains exactly one EXE; the original 279-file folder archive is
+  intact. The changelog is not copied into production or the EXE archive folders.
+- Attempted to inspect About in the running release, but the desktop helper
+  repeatedly returned `no monitor found for window` after refreshing the handle
+  and activating the window. This follow-up's visual recheck could not be completed;
+  no UI layout code changed. Earlier visual checks remain historical. macOS and
+  real screen-reader use remain untested. License consolidation was deferred.
+
+## License dialog simplification (2026-11-25)
+
+- Follow-up: removed only the decorative X/O from About. Release publishing and
+  `git diff --check` passed; visually inspected the rebuilt EXE's About tab at
+  default 860×620 and minimum 760×500 client sizes. No tests were added or rerun
+  for this presentation-only deletion. Other About text and license content are
+  unchanged; macOS remains untested.
+- Removed Copy all notices, its status message and clipboard handler, and its
+  view-model payload. License contents remain selectable and read-only. Updated
+  player documentation and retained the existing version-display test.
+- Build: zero warnings/errors; all 47 tests passed; format verification passed.
+  Tests and the formatter ran outside the sandbox for local socket/pipe access.
+- Rebuilt production with `scripts/publish.ps1`; confirmed it still contains only
+  the EXE. Visually checked its Licenses tab at default 860×620 and minimum
+  760×500 client sizes: no copy button or reserved footer, and the notice pane
+  uses the freed space. The original folder-build archive is unchanged.
+- This follow-up changes only the About dialog. Earlier Classic/Four boards
+  visual checks below still apply. macOS and real screen-reader use remain untested.
+
+## Initial single-file release and About (2026-11-25)
+
+- Locked development restore and `scripts/verify.ps1`: build with zero warnings
+  or errors, all 47 tests passed, and formatting verification passed. The sandbox
+  test host could not connect over local sockets; the successful run was outside
+  the sandbox, as required by this environment. Two new regressions check embedded
+  component copyrights/full license terms and the complete Copy all payload.
+- Updated only Windows publishing locks for the SDK's single-file tooling;
+  existing game dependency versions and development locks are unchanged.
+- `scripts/publish.ps1` produced exactly one file, `TicTacToe.Desktop.exe`, in
+  `.artifacts/win-x64`. Launched that self-contained EXE directly. Old loose DLLs,
+  symbols, and notices were removed from production output after staging passed.
+- Preserved the previous output unchanged in
+  `.artifacts/previous-folder-build-20261125-114912`: 279 files, including the old
+  EXE, 218 DLLs, and its original `ThirdPartyNotices` directory. Publishing leaves
+  this sibling archive alone.
+- Visually inspected Classic and Four boards in the running release at the
+  1220×890 default and 980×780 minimum client sizes. The toolbar remains usable
+  and all four boards remain visible. Inspected About/Licenses at its default
+  860×620 and minimum 760×500 client sizes; license text wraps and scrolls.
+- Verified Version 1.0.0 in About while the main title remains Tic Tac Toe; no
+  creator credit or game license is invented. Read embedded .NET and Avalonia
+  notices, changed components after scrolling (returns to the top), and observed
+  successful Copy all notices feedback. Mouse Close restores focus to About and
+  preserves a played move/turn and pending Four boards setup choices.
+- Escape closing is implemented but was not separately verified with the native
+  automation helper, which targets the owner window for keyboard input. No real
+  screen-reader or macOS validation was performed.
 
 ## Automated
 
 - Build: zero warnings and errors with nullable analysis and warnings as errors.
-- 45 tests: all pass. Includes all 8 / 76 winning lines, an independently
+- 47 tests: all pass. Includes all 8 / 76 winning lines, an independently
   enumerated geometric oracle, invalid moves, immutable state, both draw cases,
   simultaneous wins, undo, and tactical cross-layer computer moves.
 - Classic Hard: exhaustively explore every human reply as X and as O; no losses.
