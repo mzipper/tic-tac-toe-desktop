@@ -1,8 +1,31 @@
 # Development guidelines
 
-Read `README.md`, then the relevant sections of `docs/RULES.md` and
-`docs/ARCHITECTURE.md`. Keep changes focused and documentation consistent with
-the implementation. Do not introduce paid requirements.
+Start with the [README](README.md), then read the relevant sections of the
+[game rules](docs/RULES.md) and [architecture](docs/ARCHITECTURE.md). Keep
+changes focused and documentation consistent with the implementation. Do not
+introduce paid requirements.
+
+## Setup
+
+The [README](README.md#run-from-source) gives the restore and run commands.
+On Windows x64, you can also run `.\scripts\bootstrap.ps1` to download and
+verify the pinned SDK into `.tools/dotnet`. The scripts use that local SDK if
+present and otherwise use the installed SDK.
+
+Windows x64 is the tested platform. macOS builds remain untested and unbundled.
+See the [verification record](docs/VERIFICATION.md) for checks and limits.
+
+## Repository map
+
+| Location | Responsibility |
+| --- | --- |
+| [`src/TicTacToe.Core`](src/TicTacToe.Core) | Game state, legal moves, winning lines, and computer opponents |
+| [`src/TicTacToe.Desktop`](src/TicTacToe.Desktop) | Avalonia UI and match orchestration |
+| [`tests/TicTacToe.Tests`](tests/TicTacToe.Tests) | Tests for rules, computer opponents, and match lifecycle |
+| [`docs`](docs) | Rules, architecture, and verification |
+| [`CHANGELOG.md`](CHANGELOG.md) | Project release notes |
+| [`AGENTS.md`](AGENTS.md) | Instructions for AI contributors |
+| [`design-preview/index.html`](design-preview/index.html) | Local preview of proposed layouts and setup flows |
 
 ## C# conventions
 
@@ -69,8 +92,13 @@ the exact entry before it is marked as released. Keep it in the project; do not
 embed it in the game or distribute it separately. Local production builds may
 be prepared for review while the entry is still a draft.
 
-`scripts/publish.ps1` keeps production as one EXE. Once the owner approves the
-changelog and exact build, run `scripts/archive-release.ps1` to retain that EXE
+From the repository folder, run `.\scripts\publish.ps1` to build the portable
+Windows x64 executable at `.artifacts/win-x64/TicTacToe.Desktop.exe`. It includes
+the .NET runtime and [third-party notices](THIRD-PARTY-NOTICES.md). The script
+checks the staged output before replacing the production folder.
+
+Once the owner approves the changelog and exact build, run
+`.\scripts\archive-release.ps1` to retain that EXE
 under `.artifacts/releases/<embedded-version>/`. It reuses an identical existing
 copy and refuses to overwrite a different build with the same version. Keep one
 EXE per version, with no date/time folders. These archives are ignored by Git
@@ -79,5 +107,4 @@ and are not remote publications; archiving does not approve the changelog.
 ## Commit messages
 
 Use a short imperative description of the behavior changed. Include validation
-and any remaining limitations in a PR description. Publishing and remote Git
-setup are separate decisions; this repository starts locally.
+and any remaining limitations in a PR description.

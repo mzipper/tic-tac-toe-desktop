@@ -2,9 +2,9 @@
 
 ## Read first
 
-1. `README.md`: run commands, scope, and file map.
+1. `README.md`: game overview and run commands.
 2. `docs/RULES.md`: exact game behavior; update it when rules change.
-3. `docs/ARCHITECTURE.md` and `CONTRIBUTING.md`: boundaries and coding conventions.
+3. `docs/ARCHITECTURE.md` and `CONTRIBUTING.md`: boundaries, coding conventions, and repository map.
 4. Relevant tests, then implementation. Treat current code/tests as evidence;
    flag inconsistencies with documentation instead of guessing.
 
