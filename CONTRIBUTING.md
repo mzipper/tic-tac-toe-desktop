@@ -12,8 +12,10 @@ On Windows x64, you can also run `.\scripts\bootstrap.ps1` to download and
 verify the pinned SDK into `.tools/dotnet`. The scripts use that local SDK if
 present and otherwise use the installed SDK.
 
-Windows x64 is the tested platform. macOS builds remain untested and unbundled.
-See the [verification record](docs/VERIFICATION.md) for checks and limits.
+Windows x64 is the tested platform. The README documents local macOS app bundle
+builds for Apple Silicon and Intel; macOS execution, UI behavior, signing, and
+notarization remain unverified. See the [verification record](docs/VERIFICATION.md)
+for checks and limits.
 
 ## Repository map
 

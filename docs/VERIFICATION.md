@@ -4,6 +4,15 @@ Verified on Windows x64 with .NET SDK 10.0.404 and Avalonia 12.1.6.
 Latest automated checks and single-file Windows release: 2026-11-25. Earlier
 gameplay flow checks and portable Windows builds are recorded below.
 
+## macOS build path
+
+- Added a local publish script that packages a self-contained Avalonia build as
+  `TicTacToe.app` for `osx-arm64` or `osx-x64`, plus README setup instructions.
+- Not validated: this Windows environment has no .NET SDK and cannot execute or
+  visually inspect a macOS app. Runtime-specific macOS lock files must be
+  generated on a Mac using the README restore command. Signing and notarization
+  are not included.
+
 ## Release archive simplification (2026-11-25)
 
 - Removed date/time folders. Checked that both `0.1.0` test EXEs and production
